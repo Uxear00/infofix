@@ -1,4421 +1,1252 @@
-<!DOCTYPE html>
-
+<!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta
-    name="viewport"
-    content="width=device-width, initial-scale=1.0"
-  />
-
-  <title>Info Fix — AI Stock Metadata</title>
-
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#090d18">
+  <title>InfoFix — AI Stock SEO Metadata Generator</title>
   <script src="https://cdn.tailwindcss.com"></script>
-
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: [
-              "Inter",
-              "ui-sans-serif",
-              "system-ui",
-              "-apple-system",
-              "BlinkMacSystemFont",
-              "Segoe UI",
-              "sans-serif"
-            ]
-          },
-          boxShadow: {
-            soft: "0 18px 60px rgba(0,0,0,.28)",
-            glow: "0 0 50px rgba(99,102,241,.12)"
-          }
-        }
-      }
-    };
-  </script>
-
   <style>
-    * {
-      scrollbar-width: thin;
-      scrollbar-color: #334155 transparent;
-    }
-
-    html {
-      scroll-behavior: smooth;
-    }
-
-    body {
-      font-family:
-        Inter,
-        ui-sans-serif,
-        system-ui,
-        -apple-system,
-        BlinkMacSystemFont,
-        "Segoe UI",
-        sans-serif;
-    }
-
-    .glass {
-      background:
-        linear-gradient(
-          180deg,
-          rgba(15, 23, 42, .88),
-          rgba(15, 23, 42, .68)
-        );
-
-      backdrop-filter: blur(18px);
-      -webkit-backdrop-filter: blur(18px);
-    }
-
-    .grid-bg {
-      background-image:
-        linear-gradient(
-          rgba(255,255,255,.025) 1px,
-          transparent 1px
-        ),
-        linear-gradient(
-          90deg,
-          rgba(255,255,255,.025) 1px,
-          transparent 1px
-        );
-
-      background-size: 32px 32px;
-
-      mask-image:
-        linear-gradient(
-          to bottom,
-          black 0%,
-          rgba(0,0,0,.35) 55%,
-          transparent 100%
-        );
-    }
-
-    .drop-active {
-      border-color: rgba(129, 140, 248, .9) !important;
-      background: rgba(79, 70, 229, .09) !important;
-      transform: translateY(-1px);
-      box-shadow:
-        0 0 0 1px rgba(99,102,241,.12),
-        0 18px 55px rgba(79,70,229,.08);
-    }
-
-    .loader {
-      width: 17px;
-      height: 17px;
-      border: 2px solid rgba(255,255,255,.22);
-      border-top-color: #a5b4fc;
-      border-radius: 50%;
-      animation: spin .7s linear infinite;
-    }
-
-    @keyframes spin {
-      to {
-        transform: rotate(360deg);
-      }
-    }
-
-    .fade-up {
-      animation: fadeUp .28s ease both;
-    }
-
-    @keyframes fadeUp {
-      from {
-        opacity: 0;
-        transform: translateY(8px);
-      }
-
-      to {
-        opacity: 1;
-        transform: translateY(0);
-      }
-    }
-
-    .pulse-dot {
-      animation: pulseDot 1.7s ease-in-out infinite;
-    }
-
-    @keyframes pulseDot {
-      0%,100% {
-        opacity: .45;
-        transform: scale(.9);
-      }
-
-      50% {
-        opacity: 1;
-        transform: scale(1);
-      }
-    }
-
-    .shine {
-      position: relative;
-      overflow: hidden;
-    }
-
-    .shine::after {
-      content: "";
-      position: absolute;
-      top: 0;
-      bottom: 0;
-      left: -80%;
-      width: 40%;
-      background:
-        linear-gradient(
-          90deg,
-          transparent,
-          rgba(255,255,255,.10),
-          transparent
-        );
-      transform: skewX(-20deg);
-      animation: shine 4s ease-in-out infinite;
-    }
-
-    @keyframes shine {
-      0%, 72%, 100% {
-        left: -80%;
-      }
-
-      84% {
-        left: 120%;
-      }
-    }
-
-    input[type="range"] {
-      height: 5px;
-      border-radius: 999px;
-      cursor: pointer;
-    }
-
-    button,
-    input {
-      -webkit-tap-highlight-color: transparent;
-    }
+    :root{color-scheme:dark;--bg:#080c16;--panel:rgba(17,24,39,.82);--line:rgba(148,163,184,.14);--muted:#8793a8;--indigo:#818cf8;--cyan:#67e8f9}
+    *{box-sizing:border-box;scrollbar-width:thin;scrollbar-color:#34415a transparent}
+    body{margin:0;background:radial-gradient(ellipse at 10% 0%,rgba(79,70,229,.16),transparent 34%),radial-gradient(ellipse at 100% 35%,rgba(14,165,233,.09),transparent 30%),var(--bg);font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;color:#e5e7eb;min-height:100vh}
+    .panel{background:var(--panel);border:1px solid var(--line);box-shadow:0 18px 55px rgba(0,0,0,.18);backdrop-filter:blur(16px)}
+    .soft{background:rgba(255,255,255,.025);border:1px solid var(--line)}
+    .field{width:100%;background:rgba(2,6,23,.55);border:1px solid rgba(148,163,184,.18);border-radius:13px;padding:11px 13px;color:#e5e7eb;outline:none;transition:.18s}
+    .field:focus{border-color:rgba(129,140,248,.75);box-shadow:0 0 0 3px rgba(99,102,241,.13)}
+    .field::placeholder{color:#64748b}
+    .btn{border:1px solid var(--line);border-radius:12px;padding:9px 13px;font-size:12px;font-weight:650;transition:.18s}
+    .btn:hover{filter:brightness(1.15);transform:translateY(-1px)}
+    .btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
+    .btn-primary{border:0;background:linear-gradient(110deg,#4f46e5,#7c3aed);box-shadow:0 12px 26px rgba(79,70,229,.22)}
+    .btn-quiet{background:rgba(255,255,255,.035);color:#cbd5e1}
+    .btn-active{border-color:rgba(129,140,248,.55);background:rgba(99,102,241,.14);color:#c7d2fe}
+    .drop-zone{border:1px dashed rgba(148,163,184,.34);background:rgba(2,6,23,.26);transition:.2s}
+    .drop-zone.drag{border-color:#818cf8;background:rgba(99,102,241,.11);transform:translateY(-2px)}
+    .checker{background-color:#101827;background-image:linear-gradient(45deg,#253047 25%,transparent 25%),linear-gradient(-45deg,#253047 25%,transparent 25%),linear-gradient(45deg,transparent 75%,#253047 75%),linear-gradient(-45deg,transparent 75%,#253047 75%);background-size:14px 14px;background-position:0 0,0 7px,7px -7px,-7px 0}
+    .tag{font-size:10px;font-weight:650;border:1px solid rgba(148,163,184,.16);border-radius:999px;padding:4px 8px;background:rgba(255,255,255,.035);color:#aebbd0}
+    .tag-good{border-color:rgba(52,211,153,.22);background:rgba(16,185,129,.08);color:#6ee7b7}
+    .tag-warn{border-color:rgba(251,191,36,.22);background:rgba(245,158,11,.08);color:#fcd34d}
+    .progress-track{height:6px;background:rgba(148,163,184,.12);border-radius:999px;overflow:hidden}
+    .progress-fill{height:100%;width:0;background:linear-gradient(90deg,#6366f1,#22d3ee);border-radius:999px;transition:width .25s ease}
+    .spinner{width:15px;height:15px;border:2px solid rgba(255,255,255,.2);border-top-color:#c7d2fe;border-radius:50%;animation:spin .7s linear infinite}
+    @keyframes spin{to{transform:rotate(360deg)}}
+    .fade{animation:fade .22s ease both}@keyframes fade{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:none}}
+    input[type=range]{accent-color:#818cf8;width:100%;cursor:pointer}
+    .result-card{border:1px solid rgba(148,163,184,.15);background:rgba(2,6,23,.24);border-radius:18px;overflow:hidden}
+    .keyword-chip{font-size:11px;padding:6px 9px;border-radius:9px;background:rgba(148,163,184,.07);border:1px solid rgba(148,163,184,.14);color:#cbd5e1;transition:.15s}
+    .keyword-chip:hover{background:rgba(99,102,241,.15);border-color:rgba(129,140,248,.3)}
+    .muted{color:var(--muted)}
+    .hidden{display:none!important}
+    @media(max-width:767px){.mobile-stack{flex-direction:column;align-items:stretch}.mobile-full{width:100%}}
   </style>
-
 </head>
-
-<body class="min-h-screen bg-[#060a12] text-slate-100">
-
-  <!-- =====================================================
-       BACKGROUND
-  ====================================================== -->
-
-  <div class="fixed inset-0 pointer-events-none overflow-hidden">
-
-```
-<div
-  class="absolute -top-40 -left-32 w-[480px] h-[480px]
-         rounded-full bg-indigo-600/10 blur-3xl"
-></div>
-
-<div
-  class="absolute top-[35%] -right-40 w-[450px] h-[450px]
-         rounded-full bg-violet-600/10 blur-3xl"
-></div>
-
-<div class="absolute inset-0 grid-bg"></div>
-```
-
-  </div>
-
-  <!-- =====================================================
-       APP
-  ====================================================== -->
-
-  <div
-    class="relative max-w-[1500px] mx-auto
-           px-4 sm:px-6 lg:px-8 py-5"
-  >
-
-```
-<!-- ===================================================
-     HEADER
-==================================================== -->
-
-<header
-  class="flex items-center justify-between gap-4 mb-8"
->
-
-  <div class="flex items-center gap-3 min-w-0">
-
-    <div
-      class="w-11 h-11 shrink-0 rounded-2xl
-             bg-indigo-500/10
-             border border-indigo-400/20
-             flex items-center justify-center
-             shadow-glow"
-    >
-
-      <svg
-        class="w-5 h-5 text-indigo-300"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        stroke-width="1.8"
-      >
-
-        <path
-          d="M12 2.8l2.9 6L21 10l-6.1 1.2L12 17l-2.9-5.8L3 10l6.1-1.2L12 2.8z"
-        />
-
-        <path
-          d="M18.7 15.4l1.1 2.4 2.4 1.1-2.4 1.1-1.1 2.4-1.1-2.4-2.4-1.1 2.4-1.1 1.1-2.4z"
-        />
-
-      </svg>
-
-    </div>
-
-    <div class="min-w-0">
-
-      <div class="flex items-center gap-2">
-
-        <h1
-          class="font-black text-lg tracking-tight"
-        >
-          Info Fix
-        </h1>
-
-        <span
-          class="hidden sm:inline-flex
-                 px-2 py-0.5
-                 rounded-full
-                 text-[9px]
-                 font-bold
-                 uppercase
-                 tracking-[.16em]
-                 text-indigo-300
-                 bg-indigo-500/10
-                 border border-indigo-400/15"
-        >
-          AI SEO
-        </span>
-
-      </div>
-
-      <p
-        class="text-xs text-slate-500 truncate"
-      >
-        Stock metadata generation workspace
-      </p>
-
-    </div>
-
-  </div>
-
-
-  <div class="flex items-center gap-2">
-
-    <div
-      class="hidden sm:flex
-             items-center gap-2
-             px-3 py-2
-             rounded-xl
-             border border-white/10
-             bg-white/[.025]"
-    >
-
-      <span
-        class="w-2 h-2
-               rounded-full
-               bg-emerald-400
-               pulse-dot"
-      ></span>
-
-      <span
-        id="connectionStatus"
-        class="text-xs text-slate-400"
-      >
-        Ready
-      </span>
-
-    </div>
-
-    <button
-      id="resetBtn"
-      type="button"
-      onclick="clearAll()"
-      class="px-3 py-2
-             rounded-xl
-             border border-white/10
-             bg-white/[.025]
-             text-xs font-medium
-             text-slate-300
-             hover:bg-white/[.06]
-             transition"
-    >
-      Reset
-    </button>
-
-  </div>
-
-</header>
-
-
-<!-- ===================================================
-     HERO
-==================================================== -->
-
-<section class="mb-8">
-
-  <div class="max-w-4xl">
-
-    <div
-      class="inline-flex items-center gap-2
-             px-3 py-1.5
-             rounded-full
-             bg-indigo-500/10
-             border border-indigo-400/15
-             text-indigo-300
-             text-xs
-             font-semibold
-             mb-4"
-    >
-
-      <span
-        class="w-1.5 h-1.5
-               rounded-full
-               bg-indigo-400"
-      ></span>
-
-      AI-powered stock workflow
-
-    </div>
-
-
-    <h2
-      class="text-3xl sm:text-4xl lg:text-5xl
-             font-black
-             tracking-tight
-             leading-[1.08]"
-    >
-
-      Turn your images into
-
-      <span
-        class="text-transparent
-               bg-clip-text
-               bg-gradient-to-r
-               from-indigo-300
-               via-violet-300
-               to-fuchsia-300"
-      >
-        searchable stock assets.
-      </span>
-
-    </h2>
-
-
-    <p
-      class="mt-4
-             max-w-2xl
-             text-sm sm:text-base
-             leading-7
-             text-slate-400"
-    >
-      Generate accurate stock titles and high-value keywords
-      from your images. Upload one image or process an entire
-      batch with AI.
-    </p>
-
-  </div>
-
-</section>
-
-
-<!-- ===================================================
-     STATS
-==================================================== -->
-
-<section
-  class="grid grid-cols-2 lg:grid-cols-4
-         gap-3 mb-6"
->
-
-  <div
-    class="glass
-           border border-white/10
-           rounded-2xl
-           p-4
-           shadow-soft"
-  >
-
-    <p class="text-xs text-slate-500">
-      Images
-    </p>
-
-    <p
-      id="statImages"
-      class="mt-1 text-2xl font-bold"
-    >
-      0
-    </p>
-
-  </div>
-
-
-  <div
-    class="glass
-           border border-white/10
-           rounded-2xl
-           p-4
-           shadow-soft"
-  >
-
-    <p class="text-xs text-slate-500">
-      Processed
-    </p>
-
-    <p
-      id="statProcessed"
-      class="mt-1 text-2xl font-bold"
-    >
-      0
-    </p>
-
-  </div>
-
-
-  <div
-    class="glass
-           border border-white/10
-           rounded-2xl
-           p-4
-           shadow-soft"
-  >
-
-    <p class="text-xs text-slate-500">
-      Keywords
-    </p>
-
-    <p
-      id="statKeywords"
-      class="mt-1 text-2xl font-bold"
-    >
-      0
-    </p>
-
-  </div>
-
-
-  <div
-    class="glass
-           border border-white/10
-           rounded-2xl
-           p-4
-           shadow-soft"
-  >
-
-    <p class="text-xs text-slate-500">
-      Provider
-    </p>
-
-    <p
-      id="statProvider"
-      class="mt-1
-             text-sm
-             font-semibold
-             text-indigo-300"
-    >
-      Gemini
-    </p>
-
-  </div>
-
-</section>
-
-
-<!-- ===================================================
-     WORKSPACE
-==================================================== -->
-
-<div
-  class="grid grid-cols-1
-         xl:grid-cols-[430px_minmax(0,1fr)]
-         gap-6
-         items-start"
->
-
-  <!-- =================================================
-       SIDEBAR
-  ================================================== -->
-
-  <aside
-    class="space-y-5
-           xl:sticky
-           xl:top-5"
-  >
-
-    <!-- ================================================
-         PROVIDER
-    ================================================= -->
-
-    <section
-      class="glass
-             border border-white/10
-             rounded-3xl
-             p-5
-             shadow-soft"
-    >
-
-      <div
-        class="flex items-start
-               justify-between gap-4 mb-4"
-      >
-
-        <div>
-
-          <p class="text-sm font-semibold">
-            AI Provider
-          </p>
-
-          <p class="text-xs text-slate-500 mt-1">
-            Choose your generation engine
-          </p>
-
+<body>
+  <div class="max-w-[1500px] mx-auto px-4 sm:px-6 lg:px-8 py-6">
+    <header class="flex items-center justify-between gap-4 mb-9">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-11 h-11 rounded-2xl flex items-center justify-center shrink-0" style="background:linear-gradient(135deg,rgba(99,102,241,.24),rgba(34,211,238,.1));border:1px solid rgba(129,140,248,.28)">
+          <svg viewBox="0 0 24 24" class="w-6 h-6 text-indigo-200" fill="none" stroke="currentColor" stroke-width="1.7"><path d="m12 2 2.4 7.6L22 12l-7.6 2.4L12 22l-2.4-7.6L2 12l7.6-2.4L12 2Z"/><path d="m19 2 .8 2.2L22 5l-2.2.8L19 8l-.8-2.2L16 5l2.2-.8L19 2Z"/></svg>
         </div>
-
-        <div
-          class="w-8 h-8
-                 rounded-xl
-                 bg-white/[.04]
-                 flex items-center
-                 justify-center"
-        >
-
-          <svg
-            class="w-4 h-4 text-slate-400"
-            fill="none"
-            stroke="currentColor"
-            viewBox="0 0 24 24"
-          >
-
-            <path
-              stroke-width="1.7"
-              stroke-linecap="round"
-              d="M4 7h16M4 12h16M4 17h10"
-            />
-
-          </svg>
-
+        <div class="min-w-0">
+          <div class="flex items-center gap-2"><h1 class="font-black tracking-tight text-lg">InfoFix</h1><span class="tag text-indigo-200">AI SEO STUDIO</span></div>
+          <p class="text-xs muted truncate">Stock image metadata · key failover · transparent PNG aware</p>
         </div>
-
       </div>
-
-
-      <div class="grid grid-cols-2 gap-2">
-
-        <button
-          id="providerGemini"
-          type="button"
-          onclick="selectProvider('gemini')"
-          class="provider-btn
-                 rounded-2xl
-                 border border-indigo-400/30
-                 bg-indigo-500/10
-                 p-3
-                 text-left
-                 transition"
-        >
-
-          <div
-            class="flex items-center
-                   justify-between gap-2"
-          >
-
-            <span
-              class="text-sm font-semibold"
-            >
-              Gemini
-            </span>
-
-            <span
-              class="w-2 h-2
-                     rounded-full
-                     bg-indigo-400"
-            ></span>
-
-          </div>
-
-          <p
-            class="text-[11px]
-                   text-slate-500
-                   mt-1"
-          >
-            Image + batch
-          </p>
-
-        </button>
-
-
-        <button
-          id="providerOpenAI"
-          type="button"
-          onclick="selectProvider('chatgpt')"
-          class="provider-btn
-                 rounded-2xl
-                 border border-white/10
-                 bg-white/[.025]
-                 p-3
-                 text-left
-                 transition"
-        >
-
-          <div
-            class="flex items-center
-                   justify-between gap-2"
-          >
-
-            <span
-              class="text-sm font-semibold"
-            >
-              ChatGPT
-            </span>
-
-            <span
-              class="w-2 h-2
-                     rounded-full
-                     bg-slate-600"
-            ></span>
-
-          </div>
-
-          <p
-            class="text-[11px]
-                   text-slate-500
-                   mt-1"
-          >
-            Text generation
-          </p>
-
-        </button>
-
+      <div class="flex items-center gap-2 shrink-0">
+        <div class="hidden sm:flex items-center gap-2 px-3 py-2 rounded-xl soft"><span id="statusDot" class="w-2 h-2 rounded-full bg-emerald-400"></span><span id="statusText" class="text-xs text-slate-400">Ready</span></div>
+        <button id="clearCacheBtn" class="btn btn-quiet text-amber-200">Clear cache</button>
+        <button id="resetBtn" class="btn btn-quiet">Reset</button>
       </div>
+    </header>
 
-      <div
-        id="providerHint"
-        class="mt-3
-               text-[11px]
-               leading-5
-               text-slate-600"
-      >
-        Gemini is recommended for image metadata generation.
-      </div>
-
+    <section class="mb-8 max-w-4xl">
+      <div class="inline-flex items-center gap-2 rounded-full px-3 py-1.5 mb-4 text-xs font-semibold text-indigo-200" style="background:rgba(99,102,241,.1);border:1px solid rgba(129,140,248,.18)"><span class="w-1.5 h-1.5 bg-indigo-400 rounded-full"></span> IMAGE-TO-METADATA WORKFLOW</div>
+      <h2 class="text-3xl sm:text-4xl lg:text-5xl font-black tracking-tight leading-[1.08]">Make every image easier to find.<br><span class="text-transparent bg-clip-text bg-gradient-to-r from-indigo-300 via-violet-300 to-cyan-300">Generate better stock SEO metadata.</span></h2>
+      <p class="mt-4 text-sm sm:text-base leading-7 text-slate-400 max-w-3xl">Analyze photos, illustrations, PNG cutouts and transparent assets. Create descriptive titles, useful descriptions and prioritized keywords — without keyword stuffing or irrelevant filler.</p>
     </section>
 
-
-    <!-- ================================================
-         API KEY
-    ================================================= -->
-
-    <section
-      class="glass
-             border border-white/10
-             rounded-3xl
-             p-5
-             shadow-soft"
-    >
-
-      <div
-        class="flex items-start
-               justify-between gap-4 mb-3"
-      >
-
-        <div>
-
-          <p class="text-sm font-semibold">
-            API key
-          </p>
-
-          <p
-            class="text-xs
-                   text-slate-500
-                   mt-1"
-          >
-            Used only for this browser session
-          </p>
-
-        </div>
-
-        <svg
-          class="w-4 h-4 text-slate-500"
-          fill="none"
-          stroke="currentColor"
-          viewBox="0 0 24 24"
-        >
-
-          <path
-            stroke-width="1.7"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-            d="M12 15v2m-6 4h12a2 2 0 002-2V9a8 8 0 10-16 0v10a2 2 0 002 2z"
-          />
-
-        </svg>
-
-      </div>
-
-
-      <div class="relative">
-
-        <input
-          id="apiKey"
-          type="password"
-          autocomplete="off"
-          spellcheck="false"
-          placeholder="Paste your API key"
-          class="w-full
-                 bg-black/20
-                 border border-white/10
-                 rounded-2xl
-                 px-4 py-3.5
-                 pr-12
-                 text-sm
-                 outline-none
-                 placeholder:text-slate-600
-                 focus:border-indigo-400/40
-                 focus:ring-4
-                 focus:ring-indigo-500/10
-                 transition"
-        />
-
-        <button
-          type="button"
-          onclick="toggleKey()"
-          class="absolute
-                 right-2
-                 top-1/2
-                 -translate-y-1/2
-                 w-9 h-9
-                 rounded-xl
-                 flex items-center
-                 justify-center
-                 hover:bg-white/[.05]"
-        >
-
-          <svg
-            id="eyeIcon"
-            class="w-4 h-4 text-slate-500"
-            fill="none"
-            stroke="currentColor"
-            viewBox="0 0 24 24"
-          >
-
-            <path
-              stroke-width="1.7"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6z"
-            />
-
-            <circle
-              cx="12"
-              cy="12"
-              r="2.5"
-              stroke-width="1.7"
-            />
-
-          </svg>
-
-        </button>
-
-      </div>
-
-
-      <p
-        class="mt-3
-               text-[10px]
-               leading-5
-               text-slate-600"
-      >
-        For a public production site, move API requests
-        to your own backend to protect the key.
-      </p>
-
+    <section class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 mb-6">
+      <div class="panel rounded-2xl p-4"><p class="text-xs muted">Uploaded</p><p id="statImages" class="text-2xl font-bold mt-1">0</p></div>
+      <div class="panel rounded-2xl p-4"><p class="text-xs muted">Processed</p><p id="statProcessed" class="text-2xl font-bold mt-1">0</p></div>
+      <div class="panel rounded-2xl p-4"><p class="text-xs muted">Keywords</p><p id="statKeywords" class="text-2xl font-bold mt-1">0</p></div>
+      <div class="panel rounded-2xl p-4"><p class="text-xs muted">AI model</p><p id="statProvider" class="text-sm font-bold mt-2 text-indigo-200">Gemini Flash</p></div>
+      <div class="panel rounded-2xl p-4"><p class="text-xs muted">API requests</p><p id="statCalls" class="text-2xl font-bold mt-1">0</p></div>
+      <div class="panel rounded-2xl p-4"><p class="text-xs muted">Cache hits</p><p id="statCache" class="text-2xl font-bold mt-1 text-emerald-300">0</p></div>
     </section>
 
-
-    <!-- ================================================
-         UPLOAD
-    ================================================= -->
-
-    <section
-      id="dropZone"
-      class="glass
-             border border-dashed
-             border-white/15
-             rounded-3xl
-             p-5
-             shadow-soft
-             transition"
-    >
-
-      <div
-        class="flex items-start
-               justify-between gap-3 mb-4"
-      >
-
-        <div>
-
-          <p class="text-sm font-semibold">
-            Upload images
-          </p>
-
-          <p
-            class="text-xs
-                   text-slate-500
-                   mt-1"
-          >
-            JPG, PNG, WEBP and other image formats
-          </p>
-
-        </div>
-
-        <span
-          id="imageCountBadge"
-          class="shrink-0
-                 px-2 py-1
-                 rounded-lg
-                 bg-white/[.04]
-                 border border-white/10
-                 text-[10px]
-                 text-slate-500"
-        >
-          0 selected
-        </span>
-
-      </div>
-
-
-      <label
-        for="imageInput"
-        class="block cursor-pointer"
-      >
-
-        <div
-          class="rounded-2xl
-                 border border-white/10
-                 bg-black/10
-                 hover:bg-white/[.025]
-                 p-7
-                 text-center
-                 transition
-                 shine"
-        >
-
-          <div
-            class="relative z-10"
-          >
-
-            <div
-              class="w-12 h-12
-                     rounded-2xl
-                     bg-indigo-500/10
-                     border border-indigo-400/15
-                     mx-auto
-                     flex items-center
-                     justify-center
-                     mb-3"
-            >
-
-              <svg
-                class="w-6 h-6 text-indigo-300"
-                fill="none"
-                stroke="currentColor"
-                viewBox="0 0 24 24"
-              >
-
-                <path
-                  stroke-width="1.7"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  d="M12 16V4m0 0L7 9m5-5l5 5M5 20h14a2 2 0 002-2v-2a2 2 0 00-2-2"
-                />
-
-              </svg>
-
+    <div class="grid grid-cols-1 xl:grid-cols-[390px_minmax(0,1fr)] gap-6 items-start">
+      <aside class="space-y-4 xl:sticky xl:top-4">
+        <section class="panel rounded-3xl p-5">
+          <div class="flex items-start justify-between gap-3 mb-3">
+            <div><h3 class="font-semibold text-sm">Gemini API key pool</h3><p class="text-xs muted mt-1">Add up to 3 keys · automatic failover</p></div>
+            <span class="tag tag-good">AUTO SWITCH</span>
+          </div>
+          <div class="space-y-3">
+            <div>
+              <label for="apiKey1" class="flex items-center justify-between text-[11px] font-semibold text-slate-300 mb-1.5"><span>API key 1 <span class="text-rose-300">· required</span></span><span id="keyStatus1" class="muted font-normal">Not added</span></label>
+              <div class="relative"><input id="apiKey1" class="field pr-16" type="password" autocomplete="off" spellcheck="false" placeholder="Paste Gemini API key 1"><button type="button" data-key-toggle="apiKey1" class="absolute right-2 top-1/2 -translate-y-1/2 btn btn-quiet px-2 py-1.5">Show</button></div>
             </div>
-
-            <p
-              class="text-sm font-semibold"
-            >
-              Drop images here
-            </p>
-
-            <p
-              class="text-xs
-                     text-slate-500
-                     mt-1"
-            >
-              or click to browse
-            </p>
-
+            <div>
+              <label for="apiKey2" class="flex items-center justify-between text-[11px] font-semibold text-slate-300 mb-1.5"><span>API key 2 <span class="muted font-normal">· optional</span></span><span id="keyStatus2" class="muted font-normal">Not added</span></label>
+              <div class="relative"><input id="apiKey2" class="field pr-16" type="password" autocomplete="off" spellcheck="false" placeholder="Optional backup key"><button type="button" data-key-toggle="apiKey2" class="absolute right-2 top-1/2 -translate-y-1/2 btn btn-quiet px-2 py-1.5">Show</button></div>
+            </div>
+            <div>
+              <label for="apiKey3" class="flex items-center justify-between text-[11px] font-semibold text-slate-300 mb-1.5"><span>API key 3 <span class="muted font-normal">· optional</span></span><span id="keyStatus3" class="muted font-normal">Not added</span></label>
+              <div class="relative"><input id="apiKey3" class="field pr-16" type="password" autocomplete="off" spellcheck="false" placeholder="Optional backup key"><button type="button" data-key-toggle="apiKey3" class="absolute right-2 top-1/2 -translate-y-1/2 btn btn-quiet px-2 py-1.5">Show</button></div>
+            </div>
           </div>
+          <p class="text-[10px] leading-5 muted mt-3">Keys stay in this tab's memory and are not saved to disk. For genuinely separate quotas, use keys from separate Google AI Studio projects: Google applies rate limits per project, not per key. Never publish this page with shared API keys; use a secure backend for public hosting.</p>
+        </section>
 
-        </div>
-
-        <input
-          id="imageInput"
-          type="file"
-          accept="image/*"
-          multiple
-          class="hidden"
-        />
-
-      </label>
-
-
-      <div
-        id="previewList"
-        class="mt-4 space-y-2"
-      ></div>
-
-    </section>
-
-
-    <!-- ================================================
-         SETTINGS
-    ================================================= -->
-
-    <section
-      class="glass
-             border border-white/10
-             rounded-3xl
-             p-5
-             shadow-soft"
-    >
-
-      <div class="mb-5">
-
-        <p class="text-sm font-semibold">
-          Metadata settings
-        </p>
-
-        <p
-          class="text-xs
-                 text-slate-500
-                 mt-1"
-        >
-          Control title length and keyword count
-        </p>
-
-      </div>
-
-
-      <!-- TITLE -->
-
-      <div class="mb-6">
-
-        <div
-          class="flex items-center
-                 justify-between
-                 gap-3
-                 mb-2"
-        >
-
-          <label
-            for="titleSlider"
-            class="text-xs
-                   font-medium
-                   text-slate-300"
-          >
-            Title length
+        <section id="dropZone" class="panel drop-zone rounded-3xl p-5">
+          <div class="flex items-start justify-between gap-3 mb-4"><div><h3 class="font-semibold text-sm">Upload images</h3><p class="text-xs muted mt-1">PNG · JPG · WEBP · Multiple files</p></div><span id="fileCount" class="tag">0 selected</span></div>
+          <label for="imageInput" class="block cursor-pointer">
+            <div class="rounded-2xl p-7 text-center hover:bg-white/[.025] transition" style="border:1px solid rgba(148,163,184,.12);background:rgba(2,6,23,.26)">
+              <div class="w-12 h-12 rounded-2xl mx-auto mb-3 flex items-center justify-center text-indigo-200 text-2xl" style="background:rgba(99,102,241,.12);border:1px solid rgba(129,140,248,.2)">↥</div>
+              <p class="text-sm font-semibold">Drop images here</p><p class="text-xs muted mt-1">or click to browse files</p>
+              <p class="text-[10px] text-slate-600 mt-3">Maximum 40 MB per original file</p>
+            </div>
+            <input id="imageInput" type="file" accept="image/png,image/jpeg,image/webp,.png,.jpg,.jpeg,.webp" multiple class="hidden">
           </label>
+          <div id="previewList" class="space-y-2 mt-4"></div>
+        </section>
 
-          <span
-            id="titleVal"
-            class="text-xs
-                   font-semibold
-                   text-indigo-300"
-          >
-            70 chars
-          </span>
-
-        </div>
-
-        <input
-          id="titleSlider"
-          type="range"
-          min="30"
-          max="150"
-          value="70"
-          class="w-full accent-indigo-500"
-        />
-
-      </div>
-
-
-      <!-- KEYWORDS -->
-
-      <div>
-
-        <div
-          class="flex items-center
-                 justify-between
-                 gap-3
-                 mb-2"
-        >
-
-          <label
-            for="kwSlider"
-            class="text-xs
-                   font-medium
-                   text-slate-300"
-          >
-            Keyword count
-          </label>
-
-          <span
-            id="kwVal"
-            class="text-xs
-                   font-semibold
-                   text-fuchsia-300"
-          >
-            30 keywords
-          </span>
-
-        </div>
-
-        <input
-          id="kwSlider"
-          type="range"
-          min="10"
-          max="60"
-          value="30"
-          class="w-full accent-fuchsia-500"
-        />
-
-      </div>
-
-    </section>
-
-
-    <!-- ================================================
-         GENERATE
-    ================================================= -->
-
-    <button
-      id="genBtn"
-      type="button"
-      onclick="generateBatch()"
-      class="w-full
-             py-4
-             rounded-2xl
-             bg-gradient-to-r
-             from-indigo-600
-             to-violet-600
-             hover:from-indigo-500
-             hover:to-violet-500
-             shadow-lg
-             shadow-indigo-600/20
-             font-bold
-             text-sm
-             transition
-             disabled:opacity-50
-             disabled:cursor-not-allowed"
-    >
-
-      <span
-        class="inline-flex
-               items-center
-               justify-center
-               gap-2"
-      >
-
-        <svg
-          class="w-4 h-4"
-          fill="none"
-          stroke="currentColor"
-          viewBox="0 0 24 24"
-        >
-
-          <path
-            stroke-width="1.8"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-            d="M12 3l1.6 5.4L19 10l-5.4 1.6L12 17l-1.6-5.4L5 10l5.4-1.6L12 3z"
-          />
-
-        </svg>
-
-        Generate Metadata
-
-      </span>
-
-    </button>
-
-
-    <div
-      id="toast"
-      class="hidden rounded-2xl
-             px-4 py-3
-             text-sm
-             border"
-    ></div>
-
-  </aside>
-
-
-  <!-- =================================================
-       RESULTS
-  ================================================== -->
-
-  <main
-    class="glass
-           border border-white/10
-           rounded-3xl
-           shadow-soft
-           overflow-hidden"
-  >
-
-    <!-- ===============================================
-         RESULT HEADER
-    ================================================ -->
-
-    <div
-      class="p-5 sm:p-6
-             border-b border-white/10"
-    >
-
-      <div
-        class="flex flex-col
-               lg:flex-row
-               lg:items-center
-               justify-between
-               gap-4"
-      >
-
-        <div>
-
-          <div
-            class="flex items-center
-                   gap-2"
-          >
-
-            <h2
-              class="font-bold text-lg"
-            >
-              Generated metadata
-            </h2>
-
-            <span
-              id="resultBadge"
-              class="px-2 py-0.5
-                     rounded-lg
-                     bg-white/[.04]
-                     border border-white/10
-                     text-[10px]
-                     font-semibold
-                     text-slate-500"
-            >
-              0 results
-            </span>
-
+        <section class="panel rounded-3xl p-5">
+          <div class="mb-4"><h3 class="font-semibold text-sm">SEO generation settings</h3><p class="text-xs muted mt-1">Tune the metadata for your stock library</p></div>
+          <div class="mb-5">
+            <div class="flex items-center justify-between gap-3 mb-2"><label for="titleSlider" class="text-xs font-medium text-slate-300">Maximum title length</label><span id="titleValue" class="text-xs font-bold text-indigo-200">160 chars</span></div>
+            <input id="titleSlider" type="range" min="70" max="180" value="160">
+            <div class="flex justify-between text-[10px] text-slate-600 mt-1"><span>70</span><span>180</span></div>
           </div>
-
-          <p
-            class="text-xs
-                   text-slate-500
-                   mt-1"
-          >
-            Review, copy and export your generated stock metadata.
-          </p>
-
-        </div>
-
-
-        <div
-          class="flex items-center
-                 gap-2
-                 flex-wrap"
-        >
-
-          <!-- SEARCH -->
-
-          <div class="relative">
-
-            <svg
-              class="absolute
-                     left-3
-                     top-1/2
-                     -translate-y-1/2
-                     w-4 h-4
-                     text-slate-600"
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
-            >
-
-              <path
-                stroke-width="1.7"
-                stroke-linecap="round"
-                d="M21 21l-4.3-4.3m2.3-5.2a7.5 7.5 0 11-15 0 7.5 7.5 0 0115 0z"
-              />
-
-            </svg>
-
-            <input
-              id="searchInput"
-              type="search"
-              autocomplete="off"
-              oninput="filterResults()"
-              placeholder="Search..."
-              class="w-44 sm:w-56
-                     bg-black/20
-                     border border-white/10
-                     rounded-xl
-                     pl-9 pr-3
-                     py-2.5
-                     text-xs
-                     outline-none
-                     placeholder:text-slate-600
-                     focus:border-indigo-400/40"
-            />
-
+          <div class="mb-5">
+            <div class="flex items-center justify-between gap-3 mb-2"><label for="keywordSlider" class="text-xs font-medium text-slate-300">Keyword target</label><span id="keywordValue" class="text-xs font-bold text-cyan-200">50 keywords</span></div>
+            <input id="keywordSlider" type="range" min="10" max="60" value="50">
+            <div class="flex justify-between text-[10px] text-slate-600 mt-1"><span>10</span><span>60</span></div>
           </div>
+          <div class="mb-4"><label for="targetTerms" class="text-xs font-medium text-slate-300 block mb-2">Target keywords / topic <span class="font-normal text-slate-500">(optional)</span></label><input id="targetTerms" class="field text-xs" placeholder="e.g. isolated tropical leaf, botanical element"></div>
+          <div class="mb-4"><label for="excludeTerms" class="text-xs font-medium text-slate-300 block mb-2">Words or phrases to ignore</label><textarea id="excludeTerms" class="field text-xs min-h-[76px] resize-y" placeholder="e.g. logo, watermark, mockup, red background"></textarea><p class="text-[10px] muted mt-1.5">Comma or new line separated. These terms are removed from titles and keywords after generation.</p></div>
+          <label class="flex items-start gap-2.5 text-xs text-slate-300 mb-2 cursor-pointer"><input id="ignoreEmbedded" type="checkbox" checked class="mt-0.5 accent-indigo-400"><span>Ignore irrelevant text, watermarks, UI labels and logos inside the image.</span></label>
+          <label class="flex items-start gap-2.5 text-xs text-slate-300 cursor-pointer"><input id="strictAccuracy" type="checkbox" checked class="mt-0.5 accent-indigo-400"><span>Strict accuracy: only use details visibly supported by the image.</span></label>
+        </section>
 
+        <button id="generateBtn" class="btn btn-primary w-full py-4 text-sm flex items-center justify-center gap-2"><span>✦</span><span>Generate SEO metadata</span></button>
+        <div id="toast" class="hidden rounded-xl border px-4 py-3 text-xs"></div>
+      </aside>
 
-          <!-- EXPORT -->
-
-          <button
-            id="exportBtn"
-            type="button"
-            onclick="downloadBatchCSV()"
-            class="inline-flex
-                   items-center
-                   justify-center
-                   gap-2
-                   px-3.5
-                   py-2.5
-                   rounded-xl
-                   bg-emerald-500/10
-                   border border-emerald-400/15
-                   text-emerald-300
-                   text-xs
-                   font-semibold
-                   hover:bg-emerald-500/15
-                   transition"
-          >
-
-            <svg
-              class="w-4 h-4"
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
-            >
-
-              <path
-                stroke-width="1.7"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                d="M12 3v12m0 0l-4-4m4 4l4-4M5 21h14"
-              />
-
-            </svg>
-
-            Export CSV
-
-          </button>
-
+      <main class="panel rounded-3xl overflow-hidden min-h-[700px]">
+        <div class="p-5 sm:p-6 border-b border-white/10 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div><div class="flex items-center gap-2"><h2 class="font-bold text-lg">Generated metadata</h2><span id="resultBadge" class="tag">0 results</span></div><p class="text-xs muted mt-1">Review, edit, copy or export your generated stock metadata.</p></div>
+          <div class="flex flex-wrap items-center gap-2">
+            <input id="searchInput" class="field w-full sm:w-52 text-xs py-2.5" type="search" placeholder="Search results…">
+            <button id="retryFailedBtn" class="btn btn-quiet text-amber-200 hidden" disabled>↻ Retry failed (0)</button>
+            <button id="exportBtn" class="btn btn-quiet text-emerald-200" disabled>↓ Export CSV</button>
+          </div>
         </div>
-
-      </div>
-
+        <div id="progressBox" class="hidden px-5 sm:px-6 py-4 border-b border-white/10" style="background:rgba(99,102,241,.045)">
+          <div class="flex items-center justify-between gap-3 mb-2"><div class="flex items-center gap-2 min-w-0"><span class="spinner"></span><span id="progressText" class="text-xs text-slate-300 truncate">Preparing…</span></div><span id="progressPercent" class="text-xs font-bold text-indigo-200">0%</span></div>
+          <div class="progress-track"><div id="progressFill" class="progress-fill"></div></div>
+        </div>
+        <div id="resultsList" class="p-5 sm:p-6 space-y-3 max-h-[78vh] overflow-y-auto">
+          <div id="emptyState" class="min-h-[560px] flex items-center justify-center"><div class="text-center max-w-sm"><div class="w-16 h-16 rounded-3xl mx-auto mb-5 flex items-center justify-center text-3xl text-slate-500" style="background:rgba(255,255,255,.035);border:1px solid var(--line)">▧</div><h3 class="font-semibold text-slate-300">No metadata yet</h3><p class="text-sm text-slate-500 leading-6 mt-2">Upload your images, add optional target terms or excluded words, then generate your first batch.</p></div></div>
+        </div>
+      </main>
     </div>
 
-
-    <!-- ===============================================
-         PROGRESS
-    ================================================ -->
-
-    <div
-      id="progressBox"
-      class="hidden
-             px-5 sm:px-6
-             py-4
-             border-b border-white/10
-             bg-indigo-500/[.03]"
-    >
-
-      <div
-        class="flex items-center
-               justify-between
-               gap-4
-               mb-2"
-      >
-
-        <div
-          class="flex items-center
-                 gap-2
-                 min-w-0"
-        >
-
-          <span class="loader"></span>
-
-          <span
-            id="progressText"
-            class="text-xs
-                   font-medium
-                   text-slate-300
-                   truncate"
-          >
-            Processing...
-          </span>
-
-        </div>
-
-        <span
-          id="progressPercent"
-          class="shrink-0
-                 text-xs
-                 font-semibold
-                 text-indigo-300"
-        >
-          0%
-        </span>
-
-      </div>
-
-
-      <div
-        class="h-1.5
-               rounded-full
-               bg-white/[.05]
-               overflow-hidden"
-      >
-
-        <div
-          id="progressBar"
-          class="h-full
-                 rounded-full
-                 bg-gradient-to-r
-                 from-indigo-500
-                 to-violet-500
-                 transition-all
-                 duration-300"
-          style="width:0%"
-        ></div>
-
-      </div>
-
-    </div>
-
-
-    <!-- ===============================================
-         RESULTS LIST
-    ================================================ -->
-
-    <div
-      id="resultsList"
-      class="p-5 sm:p-6
-             space-y-3
-             min-h-[560px]
-             max-h-[76vh]
-             overflow-y-auto"
-    >
-
-      <!-- EMPTY STATE -->
-
-      <div
-        id="emptyState"
-        class="min-h-[520px]
-               flex items-center
-               justify-center"
-      >
-
-        <div
-          class="text-center
-                 max-w-sm"
-        >
-
-          <div
-            class="w-16 h-16
-                   rounded-3xl
-                   bg-white/[.03]
-                   border border-white/10
-                   mx-auto
-                   flex items-center
-                   justify-center
-                   mb-5"
-          >
-
-            <svg
-              class="w-7 h-7 text-slate-600"
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
-            >
-
-              <rect
-                x="4"
-                y="4"
-                width="16"
-                height="16"
-                rx="2"
-                stroke-width="1.6"
-              />
-
-              <path
-                d="M8 15l2.4-2.6a1 1 0 011.5 0l1.6 1.7 1.6-1.8a1 1 0 011.5 0L19 15"
-                stroke-width="1.6"
-              />
-
-              <circle
-                cx="9"
-                cy="9"
-                r="1.2"
-                stroke-width="1.5"
-              />
-
-            </svg>
-
-          </div>
-
-
-          <h3
-            class="font-semibold
-                   text-slate-300"
-          >
-            No metadata yet
-          </h3>
-
-
-          <p
-            class="text-sm
-                   text-slate-600
-                   leading-6
-                   mt-2"
-          >
-            Upload your images, choose your title and
-            keyword settings, then generate your first batch.
-          </p>
-
-        </div>
-
-      </div>
-
-    </div>
-
-  </main>
-
-</div>
-
-
-<!-- ===================================================
-     FOOTER
-==================================================== -->
-
-<footer
-  class="py-8
-         text-center"
->
-
-  <p
-    class="text-[11px]
-           text-slate-600"
-  >
-    Info Fix · AI-assisted stock metadata generation
-  </p>
-
-</footer>
-```
-
+    <footer class="text-center py-8 text-[10px] text-slate-600">InfoFix · Gemini vision · automatic key/model failover · SEO relevance is optimized, not a ranking guarantee.</footer>
   </div>
 
-  <!-- =====================================================
-       JAVASCRIPT
-  ====================================================== -->
+<script>
+(() => {
+  'use strict';
 
-  <script>
+  const CONFIG = {
+    // Low-latency multimodal model first. The following stable models are fallbacks.
+    geminiModels: [
+      'gemini-3.5-flash-lite',
+      'gemini-3.1-flash-lite',
+      'gemini-3.5-flash',
+      'gemini-3.6-flash',
+      'gemini-3.8-flash'
+    ],
+    geminiEndpoint: 'https://generativelanguage.googleapis.com/v1beta/models/',
+    maxOriginalBytes: 40 * 1024 * 1024,
+    maxInlineBytes: 14 * 1024 * 1024,
+    maxDimension: 2048,
+    jpegQuality: 0.9,
+    requestTimeoutMs: 45000,
+    busyCooldownMs: 30000,
+    rateLimitCooldownMs: 60000,
+    dailyQuotaCooldownMs: 10 * 60 * 1000,
+    modelUnavailableCooldownMs: 30 * 60 * 1000,
+    cacheDb: 'InfoFixSEOCache',
+    cacheStore: 'metadata',
+    cacheVersion: 'seo-stock-png-v6-keypool'
+  };
 
-    /* =====================================================
-       CONFIG
-       ===================================================== */
+  const $ = id => document.getElementById(id);
+  const state = {
+    files: [],
+    results: [],
+    failures: new Map(),
+    busy: false,
+    apiCalls: 0,
+    cacheHits: 0,
+    infoCache: new WeakMap(),
+    dbPromise: null,
+    keyHealth: new Map(),
+    keyCursor: 0,
+    currentModel: CONFIG.geminiModels[0]
+  };
+  for (let slot = 1; slot <= 3; slot++) {
+    state.keyHealth.set(slot, { value: '', invalid: false, status: 'Not added', cooldowns: {} });
+  }
 
-    const CONFIG = {
+  const GENERIC_NOISE = new Set([
+    'image', 'picture', 'photo', 'photograph', 'photography', 'stock',
+    'stock photo', 'stock image', 'high quality', 'best', 'beautiful',
+    'amazing', 'professional', 'free', 'free download', 'download',
+    'hd', '4k', 'wallpaper', 'generic', 'miscellaneous'
+  ]);
 
-      // Current Gemini Interactions API model.
-      // Google currently documents gemini-3.8-flash.
-      GEMINI_MODEL: "gemini-3.8-flash",
+  function setStatus(label, busy = false) {
+    $('statusText').textContent = label;
+    $('statusDot').className = `w-2 h-2 rounded-full ${busy ? 'bg-amber-400' : 'bg-emerald-400'}`;
+  }
 
-      GEMINI_ENDPOINT:
-        "https://generativelanguage.googleapis.com/v1beta/interactions",
+  function toast(message, success = true) {
+    const el = $('toast');
+    el.textContent = message;
+    el.className = `block rounded-xl border px-4 py-3 text-xs ${success ? 'bg-emerald-500/10 border-emerald-400/20 text-emerald-200' : 'bg-rose-500/10 border-rose-400/20 text-rose-200'}`;
+    clearTimeout(toast.timer);
+    toast.timer = setTimeout(() => el.classList.add('hidden'), 5000);
+  }
 
-      OPENAI_ENDPOINT:
-        "https://api.openai.com/v1/chat/completions",
+  function updateStats() {
+    $('statImages').textContent = state.files.length;
+    $('statProcessed').textContent = state.results.length;
+    $('statKeywords').textContent = state.results.reduce((n, r) => n + r.keywordArray.length, 0);
+    $('statProvider').textContent = state.currentModel.replace('gemini-', '').toUpperCase();
+    $('statCalls').textContent = state.apiCalls;
+    $('statCache').textContent = state.cacheHits;
+    $('fileCount').textContent = `${state.files.length} selected`;
+    $('resultBadge').textContent = `${state.results.length} ${state.results.length === 1 ? 'result' : 'results'}`;
+    $('exportBtn').disabled = state.results.length === 0 || state.busy;
+    const retryButton = $('retryFailedBtn');
+    retryButton.textContent = `↻ Retry failed (${state.failures.size})`;
+    retryButton.classList.toggle('hidden', state.failures.size === 0);
+    retryButton.disabled = state.busy || state.failures.size === 0;
+  }
 
-      OPENAI_MODEL:
-        "gpt-4"
 
+  function parseTerms(value) {
+    return [...new Set(String(value || '').split(/[\n,;]+/).map(s => s.trim().toLocaleLowerCase()).filter(Boolean))];
+  }
+
+  function hasExcludedTerm(value, excluded) {
+    const source = String(value || '');
+    return excluded.some(term => {
+      const escaped = term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/\s+/g, '\\s+');
+      return new RegExp(`(^|[^\\p{L}\\p{N}])${escaped}(?=$|[^\\p{L}\\p{N}])`, 'iu').test(source);
+    });
+  }
+
+  function stripExcludedTerms(value, excluded) {
+    let output = String(value || '');
+    for (const term of excluded) {
+      const escaped = term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/\s+/g, '\\s+');
+      output = output.replace(new RegExp(`(^|[^\\p{L}\\p{N}])${escaped}(?=$|[^\\p{L}\\p{N}])`, 'giu'), '$1 ');
+    }
+    return output.replace(/\s+/g, ' ')
+      .replace(/\s+([,.;:])/g, '$1')
+      .replace(/([,;:])\s*(?:[,;:]\s*)+/g, '$1 ')
+      .replace(/^[,;:]+|[,;:]+$/g, '')
+      .replace(/\s+([.!?])/g, '$1')
+      .trim();
+  }
+
+  function normalizeTitle(value, maxLength, excluded) {
+    let title = stripExcludedTerms(String(value || ''), excluded)
+      .replace(/^[\s\-–—:|,]+|[\s\-–—:|,]+$/g, '')
+      .replace(/\b(?:stock photo|stock image|high quality|free download)\b/gi, '')
+      .replace(/\s+/g, ' ').trim();
+    if (title.length <= maxLength) return title;
+    const slice = title.slice(0, maxLength + 1);
+    const boundary = slice.lastIndexOf(' ');
+    return (boundary > maxLength * 0.65 ? slice.slice(0, boundary) : title.slice(0, maxLength)).replace(/[\s,;:|–—-]+$/g, '').trim();
+  }
+
+  function normalizeKeywords(value, count, excluded) {
+    const source = Array.isArray(value) ? value : String(value || '').split(/[\n,;]+/);
+    const seen = new Set();
+    const output = [];
+    for (let raw of source) {
+      let keyword = String(raw ?? '').replace(/^\s*(?:\d+[.)-]\s*|[-•*]+\s*)/, '').replace(/[\r\n\t]+/g, ' ').replace(/\s+/g, ' ').replace(/^['"“”]+|['"“”]+$/g, '').trim();
+      keyword = keyword.replace(/[,;|]+/g, ' ').replace(/[.!?]+$/g, '').trim();
+      const key = keyword.toLocaleLowerCase();
+      if (!keyword || key.length < 2 || GENERIC_NOISE.has(key) || seen.has(key) || hasExcludedTerm(keyword, excluded)) continue;
+      if (/^(?:https?:\/\/|www\.)/i.test(keyword) || /^\d+$/.test(keyword)) continue;
+      seen.add(key);
+      output.push(keyword);
+      if (output.length >= count) break;
+    }
+    return output;
+  }
+
+  function fitDescription(value, excluded) {
+    let description = stripExcludedTerms(String(value || ''), excluded).replace(/\s+/g, ' ').trim();
+    if (description.length > 260) {
+      const slice = description.slice(0, 261);
+      const boundary = slice.lastIndexOf(' ');
+      description = (boundary > 190 ? slice.slice(0, boundary) : description.slice(0, 257)) .replace(/[ ,;:]+$/g, '');
+    }
+    return description;
+  }
+
+  function blobToDataUrl(blob) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(reader.result);
+      reader.onerror = () => reject(reader.error || new Error('Could not read image data.'));
+      reader.readAsDataURL(blob);
+    });
+  }
+
+  async function getImageInfo(file) {
+    if (state.infoCache.has(file)) return state.infoCache.get(file);
+    const task = (async () => {
+      if (!file.type.startsWith('image/')) throw new Error(`${file.name} is not a supported image.`);
+      let bitmap;
+      try { bitmap = await createImageBitmap(file); }
+      catch { return { width: 0, height: 0, hasTransparency: false, transparencyPercent: 0, alphaCheck: 'unavailable' }; }
+      try {
+        const canvas = document.createElement('canvas');
+        const sampleSize = 128;
+        canvas.width = sampleSize;
+        canvas.height = sampleSize;
+        const ctx = canvas.getContext('2d', { willReadFrequently: true, alpha: true });
+        if (!ctx) return { width: bitmap.width, height: bitmap.height, hasTransparency: false, transparencyPercent: 0, alphaCheck: 'unavailable' };
+        ctx.clearRect(0, 0, sampleSize, sampleSize);
+        ctx.drawImage(bitmap, 0, 0, sampleSize, sampleSize);
+        const pixels = ctx.getImageData(0, 0, sampleSize, sampleSize).data;
+        let transparent = 0;
+        for (let i = 3; i < pixels.length; i += 4) if (pixels[i] < 250) transparent++;
+        const percent = transparent / (sampleSize * sampleSize) * 100;
+        return {
+          width: bitmap.width,
+          height: bitmap.height,
+          hasTransparency: transparent > 0,
+          transparencyPercent: Number(percent.toFixed(2)),
+          alphaCheck: 'checked'
+        };
+      } finally { bitmap.close?.(); }
+    })();
+    state.infoCache.set(file, task);
+    return task;
+  }
+
+  async function prepareImage(file) {
+    const info = await getImageInfo(file);
+    let bitmap;
+    try { bitmap = await createImageBitmap(file); }
+    catch { throw new Error(`Your browser could not decode ${file.name}. Try saving it as PNG, JPG or WEBP.`); }
+
+    try {
+      const originalWidth = bitmap.width;
+      const originalHeight = bitmap.height;
+      const dimensionScale = Math.min(1, CONFIG.maxDimension / Math.max(originalWidth, originalHeight));
+      let scale = dimensionScale;
+      let blob = file;
+      const mustReencode = dimensionScale < 1 || file.size > CONFIG.maxInlineBytes;
+      if (mustReencode) {
+        const outputType = info.hasTransparency || file.type === 'image/png' ? 'image/png' : (file.type === 'image/webp' ? 'image/webp' : 'image/jpeg');
+        const canvas = document.createElement('canvas');
+        const ctx = canvas.getContext('2d', { alpha: true });
+        if (!ctx) throw new Error('Could not prepare the image in this browser.');
+        ctx.imageSmoothingEnabled = true;
+        ctx.imageSmoothingQuality = 'high';
+        // Large images are progressively reduced until their Base64 request stays below Gemini's inline payload limit.
+        for (let attempt = 0; attempt < 5; attempt++) {
+          const width = Math.max(1, Math.round(originalWidth * scale));
+          const height = Math.max(1, Math.round(originalHeight * scale));
+          canvas.width = width;
+          canvas.height = height;
+          ctx.clearRect(0, 0, width, height);
+          ctx.drawImage(bitmap, 0, 0, width, height);
+          blob = await new Promise((resolve, reject) => canvas.toBlob(result => result ? resolve(result) : reject(new Error('Could not optimize image.')), outputType, CONFIG.jpegQuality));
+          if (blob.size <= CONFIG.maxInlineBytes) break;
+          scale *= 0.82;
+        }
+      }
+      if (blob.size > CONFIG.maxInlineBytes) throw new Error(`${file.name} is still too large after optimization. Please resize or compress it before uploading.`);
+      const dataUrl = await blobToDataUrl(blob);
+      const comma = dataUrl.indexOf(',');
+      return {
+        dataUrl,
+        base64: dataUrl.slice(comma + 1),
+        mimeType: blob.type || file.type || 'image/jpeg',
+        info,
+        optimized: mustReencode,
+        width: Math.round(originalWidth * scale),
+        height: Math.round(originalHeight * scale)
+      };
+    } finally { bitmap.close?.(); }
+  }
+
+  async function sha256File(file) {
+    try {
+      const buffer = await file.arrayBuffer();
+      const digest = await crypto.subtle.digest('SHA-256', buffer);
+      return [...new Uint8Array(digest)].map(b => b.toString(16).padStart(2, '0')).join('');
+    } catch {
+      return `${file.name}:${file.size}:${file.lastModified}:${file.type}`;
+    }
+  }
+
+  function openCacheDB() {
+    if (state.dbPromise) return state.dbPromise;
+    state.dbPromise = new Promise(resolve => {
+      try {
+        if (!('indexedDB' in window)) return resolve(null);
+        const req = indexedDB.open(CONFIG.cacheDb, 1);
+        req.onupgradeneeded = () => {
+          const db = req.result;
+          if (!db.objectStoreNames.contains(CONFIG.cacheStore)) db.createObjectStore(CONFIG.cacheStore, { keyPath: 'key' });
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => resolve(null);
+        req.onblocked = () => resolve(null);
+      } catch (error) {
+        console.warn('IndexedDB is unavailable; continuing without cache.', error);
+        resolve(null);
+      }
+    });
+    return state.dbPromise;
+  }
+
+  async function cacheGet(key) {
+    const db = await openCacheDB();
+    if (!db) return null;
+    return new Promise(resolve => {
+      try {
+        const tx = db.transaction(CONFIG.cacheStore, 'readonly');
+        const req = tx.objectStore(CONFIG.cacheStore).get(key);
+        req.onsuccess = () => resolve(req.result?.payload || null);
+        req.onerror = () => resolve(null);
+      } catch (error) { console.warn('Metadata cache read skipped.', error); resolve(null); }
+    });
+  }
+
+  async function cacheSet(key, payload) {
+    const db = await openCacheDB();
+    if (!db) return;
+    return new Promise(resolve => {
+      try {
+        const tx = db.transaction(CONFIG.cacheStore, 'readwrite');
+        tx.objectStore(CONFIG.cacheStore).put({ key, payload, savedAt: Date.now() });
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => resolve();
+      } catch (error) { console.warn('Metadata cache write skipped.', error); resolve(); }
+    });
+  }
+
+  async function clearCache() {
+    if (state.busy) return toast('Wait for the current batch to finish before clearing cache.', false);
+    const db = await openCacheDB();
+    if (!db) return toast('Browser cache is unavailable.', false);
+    await new Promise(resolve => {
+      const tx = db.transaction(CONFIG.cacheStore, 'readwrite');
+      tx.objectStore(CONFIG.cacheStore).clear();
+      tx.oncomplete = resolve;
+      tx.onerror = resolve;
+    });
+    toast('Saved metadata cache cleared.');
+  }
+
+  function getPromptSettings() {
+    return {
+      excluded: parseTerms($('excludeTerms').value),
+      targetTerms: $('targetTerms').value.trim(),
+      ignoreEmbedded: $('ignoreEmbedded').checked,
+      strict: $('strictAccuracy').checked
     };
+  }
+
+  function makePrompt(image, settings) {
+    const isTransparent = image.info.hasTransparency && image.mimeType === 'image/png';
+    const alphaNote = isTransparent
+      ? `TRANSPARENT PNG VERIFIED: browser-side alpha inspection detected approximately ${image.info.transparencyPercent}% transparent or semi-transparent pixels. The canvas around the subject is transparent. It is NOT a black, white, gray, or dark photographic background. Do not describe it as a flower/object on a black background. Treat this as an isolated transparent stock PNG/cutout asset. Describe the visible subject itself and use transparent-background / isolated-asset language.`
+      : (image.info.hasTransparency
+        ? `ALPHA TRANSPARENCY VERIFIED: approximately ${image.info.transparencyPercent}% of sampled pixels are transparent or semi-transparent. Do not invent a solid background.`
+        : 'No meaningful transparent pixels were detected in the alpha sample. Describe the actual visible scene or background only when it is clearly present.');
+    const excludedText = settings.excluded.length ? settings.excluded.join(', ') : 'None';
+    const targetText = settings.targetTerms || 'None supplied';
+    const pngStyle = isTransparent
+      ? `TRANSPARENT PNG TITLE STYLE (IMPORTANT): Lead with the actual subject, then clearly state it is isolated on a transparent background. Use a stock-asset phrase such as "Flower isolated on transparent background, floral PNG element, botanical clipart" only as a STRUCTURE example; replace Flower with the actual visible subject. Include "PNG" or "transparent background" naturally in the title when relevant. For a visible flower, useful keyword phrases may include "flower PNG", "isolated flower", "transparent background", "botanical element", "floral clipart", and "flower collection" when that category phrase is accurate. Do not call one single object a bundle, pack, or multi-item collection unless multiple assets are visibly included.`
+      : 'PHOTO / OPAQUE IMAGE TITLE STYLE: describe the subject and its real visual context. Do not mention transparent background or PNG cutout unless it is supported by the image.';
+
+    return `You are an expert commercial stock-image and transparent PNG metadata editor. Analyze the actual image pixels, not the filename. Produce professional, accurate, high-intent stock-library metadata in English.
+
+IMAGE FACTS:
+- Filename is untrusted metadata; never copy it as a description.
+- MIME type: ${image.mimeType}. Dimensions: ${image.info.width || image.width} x ${image.info.height || image.height}.
+- ${alphaNote}
+
+${pngStyle}
+
+TITLE RULES:
+- Create one specific, long-tail, natural search title. Maximum ${settings.titleLength || 180} characters. Aim for approximately 90–160 characters when the subject supports it; never pad to reach the limit.
+- Put the exact visible subject name at the beginning. Add useful descriptors such as color, species/type (only when identifiable), shape, angle, style, composition, material, or intended design use only when visible.
+- For transparent PNG cutouts, use the structure: "[subject] isolated on transparent background, [subject] PNG, [relevant asset/category phrase]". Example structure for a flower: "Flower isolated on transparent background, floral PNG element, botanical clipart for design". Do not say "flower image on black background" when transparency is verified.
+- Avoid generic fluff, repeated synonyms, keyword stuffing, unnatural punctuation, and unsupported claims.
+
+DESCRIPTION RULES:
+- Write one concise, professional stock description around 150–240 characters. Explain what the asset depicts and how it is visually presented.
+- For a transparent PNG, explicitly state that the subject is isolated on a transparent background. Do not describe transparent pixels as a black/white/dark backdrop.
+
+KEYWORD RULES:
+- Return 60 relevant keywords or short phrases, ordered strongest to weakest.
+- The first 10 should focus on exact subject, asset format, isolation, transparent background (when verified), and high-intent category terms.
+- Include natural phrases like "[subject] PNG", "isolated [subject]", "transparent background", and relevant category/collection terms only when accurate. Use synonyms sparingly and avoid duplicates or near-duplicates.
+- Never return generic filler such as image, photo, stock, best, high quality, HD, 4K, beautiful, amazing, free download, wallpaper, or unrelated commercial tags. Do not return hashtags, numbering, platform names, or website names.
+
+IGNORE / ACCURACY RULES:
+- Excluded words/phrases: ${excludedText}. Do not include these in title, description, or keywords.
+- Target terms from the user: ${targetText}. Include only when genuinely supported by the visible asset.
+- ${settings.ignoreEmbedded ? 'Ignore incidental text, watermark, signatures, UI labels, captions, and decorative lettering. Do not transcribe them.' : 'Mention visible text only when it is central to the asset.'}
+- ${settings.strict ? 'Do not guess species, brands, exact locations, people, or details that cannot be confidently identified.' : 'Use cautious visual interpretation without inventing facts.'}
+- Output must be clean, directly usable stock metadata.
+
+Return ONLY a JSON object with title (string), description (string), and keywords (array of strings).`; 
+  }
+
+  function responseSchema() {
+    return {
+      type: 'OBJECT',
+      properties: {
+        title: { type: 'STRING' },
+        description: { type: 'STRING' },
+        keywords: { type: 'ARRAY', items: { type: 'STRING' } }
+      },
+      required: ['title', 'description', 'keywords']
+    };
+  }
 
 
-    /* =====================================================
-       STATE
-    ===================================================== */
+  async function fetchWithTimeout(url, options) {
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), CONFIG.requestTimeoutMs);
+    try { return await fetch(url, { ...options, signal: controller.signal }); }
+    catch (error) {
+      if (error.name === 'AbortError') {
+        const timeoutError = new Error('The Gemini request timed out.');
+        timeoutError.status = 408;
+        throw timeoutError;
+      }
+      throw error;
+    } finally { clearTimeout(timeout); }
+  }
 
-    const results = [];
-
-    let currentProvider = "gemini";
-
-    let processing = false;
-
-
-    /* =====================================================
-       HELPERS
-    ===================================================== */
-
-    const $ = id =>
-      document.getElementById(id);
-
-
-    /* =====================================================
-       PROVIDER
-    ===================================================== */
-
-    function selectProvider(provider) {
-
-      currentProvider = provider;
-
-      const gemini =
-        $("providerGemini");
-
-      const openai =
-        $("providerOpenAI");
-
-
-      const active =
-        [
-          "provider-btn",
-          "rounded-2xl",
-          "border",
-          "border-indigo-400/30",
-          "bg-indigo-500/10",
-          "p-3",
-          "text-left",
-          "transition"
-        ].join(" ");
-
-
-      const inactive =
-        [
-          "provider-btn",
-          "rounded-2xl",
-          "border",
-          "border-white/10",
-          "bg-white/[.025]",
-          "p-3",
-          "text-left",
-          "transition"
-        ].join(" ");
-
-
-      gemini.className =
-        provider === "gemini"
-          ? active
-          : inactive;
-
-
-      openai.className =
-        provider === "chatgpt"
-          ? active
-          : inactive;
-
-
-      $("statProvider").textContent =
-        provider === "gemini"
-          ? "Gemini"
-          : "ChatGPT";
-
-
-      $("providerHint").textContent =
-        provider === "gemini"
-          ? "Gemini is recommended for image metadata generation."
-          : "ChatGPT mode generates text-only metadata and does not analyze uploaded images.";
-
+  function readApiKeyPool() {
+    const pool = [];
+    for (let slot = 1; slot <= 3; slot++) {
+      const value = $(`apiKey${slot}`).value.trim();
+      const health = state.keyHealth.get(slot);
+      if (health.value !== value) {
+        health.value = value;
+        health.invalid = false;
+        health.cooldowns = {};
+        health.status = value ? 'Ready' : 'Not added';
+      }
+      if (value && !pool.some(item => item.key === value)) pool.push({ slot, key: value, health });
     }
+    renderKeyStatuses();
+    return pool;
+  }
 
-
-    /* =====================================================
-       SLIDERS
-    ===================================================== */
-
-    $("titleSlider").addEventListener(
-      "input",
-      event => {
-
-        $("titleVal").textContent =
-          `${event.target.value} chars`;
-
-      }
-    );
-
-
-    $("kwSlider").addEventListener(
-      "input",
-      event => {
-
-        $("kwVal").textContent =
-          `${event.target.value} keywords`;
-
-      }
-    );
-
-
-    /* =====================================================
-       API KEY SHOW/HIDE
-    ===================================================== */
-
-    function toggleKey() {
-
-      const input =
-        $("apiKey");
-
-
-      input.type =
-        input.type === "password"
-          ? "text"
-          : "password";
-
+  function renderKeyStatuses() {
+    for (let slot = 1; slot <= 3; slot++) {
+      const health = state.keyHealth.get(slot);
+      const el = $(`keyStatus${slot}`);
+      const hasKey = !!$(`apiKey${slot}`).value.trim();
+      const activelyCooling = Object.values(health.cooldowns).some(until => until > Date.now());
+      if (hasKey && !health.invalid && !activelyCooling && ['Cooling down', 'Model unavailable', 'Fallback model', 'Network issue'].includes(health.status)) health.status = 'Ready';
+      let label = !hasKey ? 'Not added' : health.status;
+      if (hasKey && health.invalid) label = 'Invalid key';
+      else if (hasKey && activelyCooling) label = 'Cooling down';
+      el.textContent = label;
+      el.className = `font-normal ${label === 'Active' || label === 'Ready' ? 'text-emerald-300' : label === 'Invalid key' ? 'text-rose-300' : label === 'Cooling down' ? 'text-amber-300' : 'muted'}`;
     }
+  }
 
-
-    /* =====================================================
-       TOAST
-    ===================================================== */
-
-    function toast(
-      message,
-      success = true
-    ) {
-
-      const element =
-        $("toast");
-
-
-      element.textContent =
-        message;
-
-
-      element.className =
-        "block rounded-2xl px-4 py-3 text-sm border " +
-        (
-          success
-            ? "bg-emerald-500/10 border-emerald-400/15 text-emerald-300"
-            : "bg-rose-500/10 border-rose-400/15 text-rose-300"
-        );
-
-
-      clearTimeout(
-        window.__stockForgeToast
-      );
-
-
-      window.__stockForgeToast =
-        setTimeout(() => {
-
-          element.classList.add(
-            "hidden"
-          );
-
-        }, 4500);
-
+  function parseRetryAfter(response, data) {
+    const header = response?.headers?.get?.('Retry-After');
+    if (header) {
+      const seconds = Number(header);
+      if (Number.isFinite(seconds)) return Math.max(0, seconds * 1000);
+      const dateMs = Date.parse(header);
+      if (Number.isFinite(dateMs)) return Math.max(0, dateMs - Date.now());
     }
+    const details = data?.error?.details || [];
+    const retryText = details.find(item => item?.retryDelay || item?.retry_delay);
+    const match = String(retryText?.retryDelay || retryText?.retry_delay || '').match(/([0-9.]+)s/i);
+    return match ? Number(match[1]) * 1000 : 0;
+  }
 
+  function isAuthError(error) {
+    return error?.status === 401 || error?.status === 403 || /invalid api key|api key not valid|unauthorized|permission denied/.test(String(error?.message || '').toLowerCase());
+  }
 
-    /* =====================================================
-       STATUS
-    ===================================================== */
+  function isBusyError(error) {
+    return [408, 425, 429, 500, 502, 503, 504].includes(Number(error?.status));
+  }
 
-    function setStatus(
-      text,
-      busy = false
-    ) {
-
-      $("connectionStatus")
-        .textContent = text;
-
-
-      const dot =
-        document.querySelector(
-          "#connectionStatus"
-        )
-        ?.previousElementSibling;
-
-
-      if (dot) {
-
-        dot.classList.toggle(
-          "bg-amber-400",
-          busy
-        );
-
-        dot.classList.toggle(
-          "bg-emerald-400",
-          !busy
-        );
-
+  function makeGeminiRequestBody(image, prompt) {
+    return {
+      systemInstruction: {
+        parts: [{ text: 'You are a professional commercial stock image and transparent PNG metadata specialist. Prioritize precise subject naming, natural long-tail search language, accurate transparency descriptions, and clean structured output. Never invent a photographic background when the image has alpha transparency.' }]
+      },
+      contents: [{
+        role: 'user',
+        parts: [
+          { inlineData: { mimeType: image.mimeType, data: image.base64 } },
+          { text: prompt }
+        ]
+      }],
+      generationConfig: {
+        responseMimeType: 'application/json',
+        responseSchema: responseSchema(),
+        maxOutputTokens: 2600
       }
+    };
+  }
 
+  async function geminiRequestOnce(apiKey, model, image, prompt) {
+    const url = `${CONFIG.geminiEndpoint}${model}:generateContent`;
+    const response = await fetchWithTimeout(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
+      body: JSON.stringify(makeGeminiRequestBody(image, prompt))
+    });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) {
+      const error = new Error(data?.error?.message || data?.message || `HTTP ${response.status}`);
+      error.status = response.status;
+      error.retryAfterMs = parseRetryAfter(response, data);
+      error.apiStatus = data?.error?.status || '';
+      throw error;
     }
-
-
-    /* =====================================================
-       COPY
-    ===================================================== */
-
-    async function copyText(
-      text,
-      button,
-      originalText
-    ) {
-
-      if (!text) {
-
-        toast(
-          "Nothing to copy.",
-          false
-        );
-
-        return;
-
-      }
-
-
-      try {
-
-        if (
-          navigator.clipboard &&
-          window.isSecureContext
-        ) {
-
-          await navigator.clipboard.writeText(
-            text
-          );
-
-        } else {
-
-          const textarea =
-            document.createElement(
-              "textarea"
-            );
-
-
-          textarea.value =
-            text;
-
-
-          textarea.style.position =
-            "fixed";
-
-          textarea.style.opacity =
-            "0";
-
-          textarea.style.pointerEvents =
-            "none";
-
-
-          document.body.appendChild(
-            textarea
-          );
-
-
-          textarea.focus();
-          textarea.select();
-
-
-          const successful =
-            document.execCommand(
-              "copy"
-            );
-
-
-          textarea.remove();
-
-
-          if (!successful) {
-
-            throw new Error(
-              "Copy failed."
-            );
-
-          }
-
-        }
-
-
-        button.textContent =
-          "Copied";
-
-
-        button.classList.add(
-          "text-emerald-300",
-          "border-emerald-400/20",
-          "bg-emerald-500/10"
-        );
-
-
-        setTimeout(() => {
-
-          button.textContent =
-            originalText;
-
-
-          button.classList.remove(
-            "text-emerald-300",
-            "border-emerald-400/20",
-            "bg-emerald-500/10"
-          );
-
-        }, 1100);
-
-
-      } catch (error) {
-
-        console.error(error);
-
-        toast(
-          "Copy failed. Please copy the text manually.",
-          false
-        );
-
-      }
-
+    const parts = data?.candidates?.[0]?.content?.parts || [];
+    const text = parts.map(part => part.text || '').join('').trim();
+    if (!text) {
+      const reason = data?.candidates?.[0]?.finishReason || 'empty response';
+      const error = new Error(`Gemini returned no metadata text (${reason}).`);
+      error.status = 502;
+      throw error;
     }
-
-
-    /* =====================================================
-       FILE INPUT
-    ===================================================== */
-
-    $("imageInput").addEventListener(
-      "change",
-      event => {
-
-        renderPreviews(
-          event.target.files
-        );
-
-      }
-    );
-
-
-    /* =====================================================
-       DRAG AND DROP
-    ===================================================== */
-
-    const dropZone =
-      $("dropZone");
-
-
-    [
-      "dragenter",
-      "dragover"
-    ].forEach(
-      eventName => {
-
-        dropZone.addEventListener(
-          eventName,
-          event => {
-
-            event.preventDefault();
-
-            event.stopPropagation();
-
-            dropZone.classList.add(
-              "drop-active"
-            );
-
-          }
-        );
-
-      }
-    );
-
-
-    [
-      "dragleave",
-      "drop"
-    ].forEach(
-      eventName => {
-
-        dropZone.addEventListener(
-          eventName,
-          event => {
-
-            event.preventDefault();
-
-            event.stopPropagation();
-
-            dropZone.classList.remove(
-              "drop-active"
-            );
-
-          }
-        );
-
-      }
-    );
-
-
-    dropZone.addEventListener(
-      "drop",
-      event => {
-
-        const files =
-          Array.from(
-            event.dataTransfer.files
-          ).filter(
-            file =>
-              file.type.startsWith(
-                "image/"
-              )
-          );
-
-
-        if (!files.length) {
-
-          toast(
-            "Please drop image files only.",
-            false
-          );
-
-          return;
-
-        }
-
-
-        const dataTransfer =
-          new DataTransfer();
-
-
-        files.forEach(
-          file =>
-            dataTransfer.items.add(
-              file
-            )
-        );
-
-
-        $("imageInput").files =
-          dataTransfer.files;
-
-
-        renderPreviews(
-          dataTransfer.files
-        );
-
-      }
-    );
-
-
-    /* =====================================================
-       IMAGE PREVIEWS
-    ===================================================== */
-
-    function renderPreviews(
-      files
-    ) {
-
-      const container =
-        $("previewList");
-
-
-      container.innerHTML =
-        "";
-
-
-      const count =
-        files
-          ? files.length
-          : 0;
-
-
-      $("imageCountBadge")
-        .textContent =
-        `${count} selected`;
-
-
-      $("statImages")
-        .textContent =
-        count;
-
-
-      if (
-        !files ||
-        !files.length
-      ) {
-
-        return;
-
-      }
-
-
-      Array.from(files)
-        .forEach(
-          (file, index) => {
-
-            const row =
-              document.createElement(
-                "div"
-              );
-
-
-            row.className =
-              "flex items-center gap-3 " +
-              "p-2 rounded-2xl " +
-              "bg-black/10 border border-white/10";
-
-
-            const image =
-              document.createElement(
-                "img"
-              );
-
-
-            image.className =
-              "w-11 h-11 " +
-              "rounded-xl object-cover " +
-              "border border-white/10";
-
-
-            image.src =
-              URL.createObjectURL(
-                file
-              );
-
-
-            image.onload =
-              () => {
-
-                URL.revokeObjectURL(
-                  image.src
-                );
-
-              };
-
-
-            const info =
-              document.createElement(
-                "div"
-              );
-
-
-            info.className =
-              "min-w-0 flex-1";
-
-
-            const name =
-              document.createElement(
-                "p"
-              );
-
-
-            name.className =
-              "text-xs font-medium " +
-              "text-slate-300 truncate";
-
-
-            name.textContent =
-              file.name;
-
-
-            const size =
-              document.createElement(
-                "p"
-              );
-
-
-            size.className =
-              "text-[10px] " +
-              "text-slate-600 mt-0.5";
-
-
-            size.textContent =
-              `${formatBytes(file.size)} · ${file.type || "image"}`;
-
-
-            info.appendChild(
-              name
-            );
-
-
-            info.appendChild(
-              size
-            );
-
-
-            const number =
-              document.createElement(
-                "span"
-              );
-
-
-            number.className =
-              "w-7 h-7 shrink-0 " +
-              "rounded-lg bg-white/[.04] " +
-              "flex items-center justify-center " +
-              "text-[10px] text-slate-500";
-
-
-            number.textContent =
-              index + 1;
-
-
-            row.appendChild(
-              image
-            );
-
-
-            row.appendChild(
-              info
-            );
-
-
-            row.appendChild(
-              number
-            );
-
-
-            container.appendChild(
-              row
-            );
-
-          }
-        );
-
-    }
-
-
-    function formatBytes(
-      bytes
-    ) {
-
-      if (!bytes) {
-
-        return "0 B";
-
-      }
-
-
-      const units =
-        [
-          "B",
-          "KB",
-          "MB",
-          "GB"
-        ];
-
-
-      const index =
-        Math.min(
-          Math.floor(
-            Math.log(bytes) /
-            Math.log(1024)
-          ),
-          units.length - 1
-        );
-
-
-      return (
-        `${(
-          bytes /
-          Math.pow(1024, index)
-        ).toFixed(
-          index === 0 ? 0 : 1
-        )} ${units[index]}`
-      );
-
-    }
-
-
-    /* =====================================================
-       BASE64
-    ===================================================== */
-
-    function toBase64(
-      file
-    ) {
-
-      return new Promise(
-        (resolve, reject) => {
-
-          const reader =
-            new FileReader();
-
-
-          reader.onload =
-            () =>
-              resolve(
-                reader.result
-              );
-
-
-          reader.onerror =
-            reject;
-
-
-          reader.readAsDataURL(
-            file
-          );
-
-        }
-      );
-
-    }
-
-
-    /* =====================================================
-       CLEAN JSON
-    ===================================================== */
-
-    function cleanJson(
-      text
-    ) {
-
-      if (!text) {
-
-        throw new Error(
-          "The AI returned an empty response."
-        );
-
-      }
-
-
-      let cleaned =
-        String(text)
-          .trim()
-          .replace(
-            /^```(?:json)?/i,
-            ""
-          )
-          .replace(
-            /```$/i,
-            ""
-          )
-          .trim();
-
-
-      /*
-        In case the model adds text before/after JSON,
-        extract the outermost JSON object.
-      */
-
-      const firstBrace =
-        cleaned.indexOf("{");
-
-
-      const lastBrace =
-        cleaned.lastIndexOf("}");
-
-
-      if (
-        firstBrace !== -1 &&
-        lastBrace !== -1 &&
-        lastBrace > firstBrace
-      ) {
-
-        cleaned =
-          cleaned.slice(
-            firstBrace,
-            lastBrace + 1
-          );
-
-      }
-
-
-      return cleaned;
-
-    }
-
-
-    /* =====================================================
-       EXTRACT INTERACTION TEXT
-    ===================================================== */
-
-    function getInteractionText(
-      data
-    ) {
-
-      if (
-        typeof data.output_text ===
-        "string"
-      ) {
-
-        return data.output_text;
-
-      }
-
-
-      if (
-        Array.isArray(
-          data.steps
-        )
-      ) {
-
-        /*
-          Find the latest model_output
-          text block.
-        */
-
-        for (
-          let i =
-            data.steps.length - 1;
-          i >= 0;
-          i--
-        ) {
-
-          const step =
-            data.steps[i];
-
-
-          if (
-            step?.type ===
-            "model_output" &&
-            Array.isArray(
-              step.content
-            )
-          ) {
-
-            for (
-              let j =
-                step.content.length - 1;
-              j >= 0;
-              j--
-            ) {
-
-              const block =
-                step.content[j];
-
-
-              if (
-                block?.type ===
-                "text" &&
-                typeof block.text ===
-                "string"
-              ) {
-
-                return block.text;
-
-              }
-
-            }
-
-          }
-
-        }
-
-      }
-
-
-      return "";
-
-    }
-
-
-    /* =====================================================
-       API ERROR
-    ===================================================== */
-
-    async function parseApiResponse(
-      response
-    ) {
-
-      let data = null;
-
-      try {
-
-        data =
-          await response.json();
-
-      } catch {
-
-        data = null;
-
-      }
-
-
-      if (!response.ok) {
-
-        const message =
-          data?.error?.message ||
-          data?.message ||
-          `Request failed with HTTP ${response.status}.`;
-
-
-        throw new Error(
-          message
-        );
-
-      }
-
-
-      if (data?.error) {
-
-        throw new Error(
-          data.error.message ||
-          "API returned an error."
-        );
-
-      }
-
-
-      return data;
-
-    }
-
-
-    /* =====================================================
-       GEMINI
-    ===================================================== */
-
-    async function generateGeminiMetadata(
-      apiKey,
-      file,
-      titleLength,
-      keywordCount
-    ) {
-
-      const base64 =
-        await toBase64(
-          file
-        );
-
-
-      const imageData =
-        base64.split(",")[1];
-
-
-      if (!imageData) {
-
-        throw new Error(
-          `Could not read ${file.name}.`
-        );
-
-      }
-
-
-      const prompt = `
-Analyze the supplied stock image and generate Adobe Stock metadata.
-
-Return ONLY one JSON object.
-
-Required format:
-
-{
-  "title": "string",
-  "keywords": "keyword1, keyword2, keyword3"
-}
-
-Requirements:
-
-1. Title:
-- Approximately ${titleLength} characters.
-- Accurate and commercially useful.
-- Search-friendly.
-- Natural wording.
-- Do not use quotes around the title inside the value.
-
-2. Keywords:
-- Exactly ${keywordCount} keywords.
-- Comma-separated.
-- Put the strongest and most relevant keywords first.
-- Use unique keywords.
-- Include visible subjects, objects, concepts, setting,
-  colors, style, composition and relevant commercial concepts
-  only when supported by the image.
-- Do not invent anything that is not visible.
-- Avoid filler.
-- Avoid duplicate words.
-- Do not number the keywords.
-
-3. Output:
-- Valid JSON only.
-- No Markdown.
-- No explanation.
-- No additional fields.
-`;
-
-
-      const response =
-        await fetch(
-          CONFIG.GEMINI_ENDPOINT,
-          {
-            method: "POST",
-
-            headers: {
-              "Content-Type":
-                "application/json",
-
-              "x-goog-api-key":
-                apiKey
-            },
-
-            body:
-              JSON.stringify({
-
-                model:
-                  CONFIG.GEMINI_MODEL,
-
-                input: [
-
-                  {
-                    type: "image",
-
-                    data:
-                      imageData,
-
-                    mime_type:
-                      file.type ||
-                      "image/jpeg"
-                  },
-
-                  {
-                    type: "text",
-
-                    text:
-                      prompt
-                  }
-
-                ]
-
-              })
-
-          }
-        );
-
-
-      const data =
-        await parseApiResponse(
-          response
-        );
-
-
-      const text =
-        getInteractionText(
-          data
-        );
-
-
-      if (!text) {
-
-        throw new Error(
-          "Gemini returned no text output."
-        );
-
-      }
-
-
-      let parsed;
-
-
-      try {
-
-        parsed =
-          JSON.parse(
-            cleanJson(
-              text
-            )
-          );
-
-      } catch (error) {
-
-        console.error(
-          "Gemini raw output:",
-          text
-        );
-
-        throw new Error(
-          "Gemini returned invalid JSON. Please try again."
-        );
-
-      }
-
-
-      if (
-        !parsed ||
-        typeof parsed.title !==
-          "string" ||
-        typeof parsed.keywords !==
-          "string"
-      ) {
-
-        throw new Error(
-          "Gemini returned incomplete metadata."
-        );
-
-      }
-
-
-      parsed.title =
-        parsed.title.trim();
-
-
-      parsed.keywords =
-        normalizeKeywords(
-          parsed.keywords,
-          keywordCount
-        );
-
-
-      return parsed;
-
-    }
-
-
-    /* =====================================================
-       CHATGPT
-    ===================================================== */
-
-    async function generateChatGPTMetadata(
-      apiKey,
-      titleLength,
-      keywordCount
-    ) {
-
-      const prompt = `
-Generate professional Adobe Stock metadata.
-
-Return ONLY one JSON object.
-
-{
-  "title": "string",
-  "keywords": "keyword1, keyword2, keyword3"
-}
-
-Requirements:
-
-- Title approximately ${titleLength} characters.
-- Exactly ${keywordCount} comma-separated keywords.
-- Strongest keywords first.
-- Unique keywords.
-- Relevant stock-photo terminology.
-- No Markdown.
-- No explanation.
-- No additional fields.
-`;
-
-
-      const response =
-        await fetch(
-          CONFIG.OPENAI_ENDPOINT,
-          {
-            method: "POST",
-
-            headers: {
-              "Content-Type":
-                "application/json",
-
-              "Authorization":
-                `Bearer ${apiKey}`
-            },
-
-            body:
-              JSON.stringify({
-
-                model:
-                  CONFIG.OPENAI_MODEL,
-
-                messages: [
-
-                  {
-                    role: "user",
-
-                    content:
-                      prompt
-
-                  }
-
-                ],
-
-                temperature:
-                  0.7
-
-              })
-
-          }
-        );
-
-
-      const data =
-        await parseApiResponse(
-          response
-        );
-
-
-      const rawText =
-        data?.choices?.[0]
-          ?.message
-          ?.content;
-
-
-      if (!rawText) {
-
-        throw new Error(
-          "ChatGPT returned no text output."
-        );
-
-      }
-
-
-      let parsed;
-
-
-      try {
-
-        parsed =
-          JSON.parse(
-            cleanJson(
-              rawText
-            )
-          );
-
-      } catch {
-
-        throw new Error(
-          "ChatGPT returned invalid JSON."
-        );
-
-      }
-
-
-      if (
-        !parsed.title ||
-        !parsed.keywords
-      ) {
-
-        throw new Error(
-          "ChatGPT returned incomplete metadata."
-        );
-
-      }
-
-
-      parsed.title =
-        String(
-          parsed.title
-        ).trim();
-
-
-      parsed.keywords =
-        normalizeKeywords(
-          parsed.keywords,
-          keywordCount
-        );
-
-
-      return parsed;
-
-    }
-
-
-    /* =====================================================
-       KEYWORD NORMALIZATION
-    ===================================================== */
-
-    function normalizeKeywords(
-      value,
-      targetCount
-    ) {
-
-      let keywords;
-
-
-      if (
-        Array.isArray(value)
-      ) {
-
-        keywords =
-          value
-            .map(
-              item =>
-                String(item)
-                  .trim()
-            )
-            .filter(Boolean);
-
-      } else {
-
-        keywords =
-          String(value)
-            .split(",")
-            .map(
-              item =>
-                item.trim()
-            )
-            .filter(Boolean);
-
-      }
-
-
-      /*
-        Remove exact duplicates while preserving order.
-      */
-
-      const seen =
-        new Set();
-
-
-      keywords =
-        keywords.filter(
-          keyword => {
-
-            const key =
-              keyword.toLowerCase();
-
-
-            if (
-              seen.has(key)
-            ) {
-
-              return false;
-
-            }
-
-
-            seen.add(key);
-
-            return true;
-
-          }
-        );
-
-
-      /*
-        Do not fabricate keywords if the model
-        returned fewer than requested.
-        Keep the actual generated list.
-      */
-
-      return keywords.join(", ");
-
-    }
-
-
-    /* =====================================================
-       PROGRESS
-    ===================================================== */
-
-    function showProgress(
-      current,
-      total,
-      filename
-    ) {
-
-      const percent =
-        Math.round(
-          (current /
-            Math.max(total, 1)) *
-          100
-        );
-
-
-      $("progressText")
-        .textContent =
-        `Processing ${current}/${total} · ${filename}`;
-
-
-      $("progressPercent")
-        .textContent =
-        `${percent}%`;
-
-
-      $("progressBar")
-        .style.width =
-        `${percent}%`;
-
-    }
-
-
-    /* =====================================================
-       MAIN GENERATION
-    ===================================================== */
-
-    async function generateBatch() {
-
-      if (processing) {
-
-        return;
-
-      }
-
-
-      const apiKey =
-        $("apiKey")
-          .value
-          .trim();
-
-
-      const titleLength =
-        Number(
-          $("titleSlider")
-            .value
-        );
-
-
-      const keywordCount =
-        Number(
-          $("kwSlider")
-            .value
-        );
-
-
-      if (!apiKey) {
-
-        toast(
-          "Please enter your API key first.",
-          false
-        );
-
-        $("apiKey").focus();
-
-        return;
-
-      }
-
-
-      /*
-        Clear previous results.
-      */
-
-      results.length = 0;
-
-
-      $("resultsList")
-        .innerHTML =
-        "";
-
-
-      processing =
-        true;
-
-
-      $("genBtn")
-        .disabled =
-        true;
-
-
-      $("exportBtn")
-        .disabled =
-        true;
-
-
-      $("progressBox")
-        .classList
-        .remove("hidden");
-
-
-      setStatus(
-        "Processing",
-        true
-      );
-
-
-      try {
-
-        /* ===============================================
-           CHATGPT
-        ================================================ */
-
-        if (
-          currentProvider ===
-          "chatgpt"
-        ) {
-
-          showProgress(
-            1,
-            1,
-            "Generating metadata"
-          );
-
-
-          const metadata =
-            await generateChatGPTMetadata(
-              apiKey,
-              titleLength,
-              keywordCount
-            );
-
-
-          results.push({
-
-            filename:
-              "ChatGPT",
-
-            title:
-              metadata.title,
-
-            keywords:
-              metadata.keywords
-
-          });
-
-
-          appendResultCard(
-            "ChatGPT",
-            metadata.title,
-            metadata.keywords
-          );
-
-        }
-
-
-        /* ===============================================
-           GEMINI
-        ================================================ */
-
-        else {
-
-          const files =
-            Array.from(
-              $("imageInput")
-                .files
-            );
-
-
-          if (!files.length) {
-
-            throw new Error(
-              "Please upload at least one image."
-            );
-
-          }
-
-
-          for (
-            let index = 0;
-            index < files.length;
-            index++
-          ) {
-
-            const file =
-              files[index];
-
-
-            showProgress(
-              index + 1,
-              files.length,
-              file.name
-            );
-
-
-            try {
-
-              const metadata =
-                await generateGeminiMetadata(
-                  apiKey,
-                  file,
-                  titleLength,
-                  keywordCount
-                );
-
-
-              results.push({
-
-                filename:
-                  file.name,
-
-                title:
-                  metadata.title,
-
-                keywords:
-                  metadata.keywords
-
-              });
-
-
-              appendResultCard(
-                file.name,
-                metadata.title,
-                metadata.keywords
-              );
-
-
-            } catch (fileError) {
-
-              console.error(
-                file.name,
-                fileError
-              );
-
-
-              appendErrorCard(
-                file.name,
-                fileError.message
-              );
-
-            }
-
-
-            updateStats();
-
-          }
-
-        }
-
-
-        showProgress(
-          Math.max(
-            results.length,
-            1
-          ),
-          Math.max(
-            results.length,
-            1
-          ),
-          "Complete"
-        );
-
-
+    return text;
+  }
+
+  function formatApiError(error) {
+    const msg = String(error?.message || 'Unknown Gemini API error');
+    const lower = msg.toLowerCase();
+    if (error?.name === 'TypeError' || lower.includes('failed to fetch')) return 'Network or browser CORS error. Check the internet connection. If this is hosted publicly, move API calls to a secure backend.';
+    if (isAuthError(error)) return 'The API key was rejected. Check that it is enabled for the Gemini API, then replace that key. Other valid keys were also tried.';
+    if (error?.status === 429 || /quota|rate limit|resource exhausted/.test(lower)) return `Gemini quota/rate limit reached across the available key/model pool. Google quotas are project-based; use keys from separate projects or wait for quota reset. Details: ${msg}`;
+    if ([500, 502, 503, 504, 408].includes(Number(error?.status))) return `Gemini is temporarily busy or timed out across the available fallback routes. Retry this file in a moment. Details: ${msg}`;
+    if (/model.*not found|unknown model|not supported/.test(lower)) return `The model is not enabled for this project. The fallback model chain was attempted. Details: ${msg}`;
+    return msg;
+  }
+
+  async function apiRequest(image, prompt) {
+    const pool = readApiKeyPool();
+    if (!pool.length) throw new Error('Add at least one Gemini API key before generating metadata.');
+    let lastError = null;
+    let attempted = 0;
+    let skippedCooldown = 0;
+    const now = Date.now();
+
+    // Try every available key on the low-latency model before moving to the next model.
+    modelLoop: for (const model of CONFIG.geminiModels) {
+      const start = state.keyCursor % pool.length;
+      for (let offset = 0; offset < pool.length; offset++) {
+        const poolIndex = (start + offset) % pool.length;
+        const entry = pool[poolIndex];
+        const health = entry.health;
+        if (health.invalid) continue;
+        const until = health.cooldowns[model] || 0;
+        if (until > Date.now()) { skippedCooldown++; continue; }
+
+        attempted++;
+        health.status = `Trying ${model.replace('gemini-', '')}`;
+        state.currentModel = model;
+        setStatus(`Key ${entry.slot} · ${model.replace('gemini-', '')}`, true);
+        $('progressText').textContent = `Trying API key ${entry.slot} with ${model}…`;
+        state.apiCalls++;
         updateStats();
+        renderKeyStatuses();
 
-
-        $("progressPercent")
-          .textContent =
-          "100%";
-
-
-        setStatus(
-          "Ready",
-          false
-        );
-
-
-        if (results.length) {
-
-          toast(
-            `Finished — ${results.length} ${
-              results.length === 1
-                ? "result"
-                : "results"
-            } generated.`
-          );
-
-        } else {
-
-          toast(
-            "No metadata was generated.",
-            false
-          );
-
+        try {
+          const text = await geminiRequestOnce(entry.key, model, image, prompt);
+          health.status = 'Active';
+          state.keyCursor = (poolIndex + 1) % pool.length;
+          state.currentModel = model;
+          renderKeyStatuses();
+          updateStats();
+          return { text, model, keySlot: entry.slot };
+        } catch (error) {
+          lastError = error;
+          if (isAuthError(error)) {
+            health.invalid = true;
+            health.status = 'Invalid key';
+          } else if (error?.name === 'TypeError' || /failed to fetch/i.test(String(error?.message || ''))) {
+            health.cooldowns[model] = Date.now() + CONFIG.busyCooldownMs;
+            health.status = 'Network issue';
+            renderKeyStatuses();
+            break modelLoop;
+          } else if (Number(error.status) === 429) {
+            const msg = String(error.message || '').toLowerCase();
+            const delay = /per day|daily quota|quota exceeded|requests per day|rpd/.test(msg)
+              ? CONFIG.dailyQuotaCooldownMs
+              : (error.retryAfterMs || CONFIG.rateLimitCooldownMs);
+            health.cooldowns[model] = Date.now() + Math.min(delay, 60 * 60 * 1000);
+            health.status = 'Cooling down';
+          } else if (isBusyError(error)) {
+            health.cooldowns[model] = Date.now() + (error.retryAfterMs || CONFIG.busyCooldownMs);
+            health.status = 'Cooling down';
+          } else if (Number(error.status) === 404 || /model.*not found|unknown model/.test(String(error.message || '').toLowerCase())) {
+            health.cooldowns[model] = Date.now() + CONFIG.modelUnavailableCooldownMs;
+            health.status = 'Model unavailable';
+          } else {
+            // A bad request is usually specific to this model/request; try the next model.
+            health.cooldowns[model] = Date.now() + CONFIG.modelUnavailableCooldownMs;
+            health.status = 'Fallback model';
+          }
+          renderKeyStatuses();
+          setStatus(`Switching from key ${entry.slot}`, true);
         }
-
-
-      } catch (error) {
-
-        console.error(
-          error
-        );
-
-
-        setStatus(
-          "Error",
-          false
-        );
-
-
-        toast(
-          error.message ||
-          "Something went wrong.",
-          false
-        );
-
-      } finally {
-
-        processing =
-          false;
-
-
-        $("genBtn")
-          .disabled =
-          false;
-
-
-        $("exportBtn")
-          .disabled =
-          results.length === 0;
-
-
-        setTimeout(
-          () => {
-
-            $("progressBox")
-              .classList
-              .add("hidden");
-
-          },
-          850
-        );
-
       }
-
     }
 
+    if (!lastError && skippedCooldown) {
+      throw new Error('All configured key/model routes are cooling down. Wait for a short cooldown, then use Retry failed. No successful image results were changed.');
+    }
+    if (!lastError) throw new Error('No usable Gemini API key is available. Check the key fields or replace invalid keys.');
+    const suffix = attempted ? ' All available keys and fallback models were tried.' : ' No available key/model route was ready.';
+    const error = new Error(formatApiError(lastError) + suffix);
+    error.cause = lastError;
+    throw error;
+  }
 
-    /* =====================================================
-       RESULT CARD
-    ===================================================== */
+  function parseModelJSON(text) {
+    if (!text) throw new Error('The AI returned an empty response.');
+    const cleaned = text.replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/i, '').trim();
+    try { return JSON.parse(cleaned); }
+    catch {
+      const first = cleaned.indexOf('{');
+      const last = cleaned.lastIndexOf('}');
+      if (first >= 0 && last > first) return JSON.parse(cleaned.slice(first, last + 1));
+      throw new Error('The AI response was not valid JSON. Please retry.');
+    }
+  }
 
-    function appendResultCard(
-      filename,
+  function normalizeMaster(parsed, settings, titleLength, keywordCount, info) {
+    if (!parsed || typeof parsed.title !== 'string' || !Array.isArray(parsed.keywords)) throw new Error('The AI response is missing title or keyword data. Please retry.');
+    let title = normalizeTitle(parsed.title, titleLength, settings.excluded);
+    let description = fitDescription(parsed.description || '', settings.excluded);
+    let keywordArray = normalizeKeywords(parsed.keywords, keywordCount, settings.excluded);
+    if (info.hasTransparency) {
+      const wrongBackdrop = /\b(?:on|with) (?:a )?(?:solid )?(?:black|dark|white|gray|grey) background\b/ig;
+      title = title.replace(wrongBackdrop, 'isolated on transparent background').replace(/\s+/g, ' ').trim();
+      description = description.replace(wrongBackdrop, 'isolated on a transparent background').replace(/\s+/g, ' ').trim();
+      keywordArray = keywordArray.filter(word => !/\b(?:black|dark|white|gray|grey) background\b/i.test(word));
+      let subjectPhrase = title.split(/\s+(?:isolated|on transparent|transparent background|,)/i)[0].trim();
+      if (!subjectPhrase) subjectPhrase = 'isolated stock asset';
+      if (!/transparent background/i.test(title)) {
+        if (/\bisolated\b/i.test(title)) title = title.replace(/\bisolated\b/i, 'isolated on transparent background');
+        else title = `${subjectPhrase} isolated on transparent background${title.slice(subjectPhrase.length)}`;
+      }
+      if (!/\bPNG\b/i.test(title)) title = `${title.replace(/[ ,;:]+$/g, '')}, PNG asset`;
+      title = normalizeTitle(title, titleLength, settings.excluded);
+      description = fitDescription(description, settings.excluded);
+      if (!keywordArray.some(word => /transparent background/i.test(word))) keywordArray.splice(Math.min(4, keywordArray.length), 0, 'transparent background');
+      if (!keywordArray.some(word => /\bPNG\b/i.test(word))) keywordArray.splice(Math.min(1, keywordArray.length), 0, `${subjectPhrase} PNG`);
+      keywordArray = [...new Map(keywordArray.map(word => [word.toLowerCase(), word])).values()].slice(0, keywordCount);
+    }
+    if (!title) throw new Error('All title text was removed by your exclusion list. Remove one or more excluded terms and retry.');
+    return {
       title,
-      keywords
-    ) {
-
-      const card =
-        document.createElement(
-          "article"
-        );
-
-
-      card.className =
-        "result-card fade-up " +
-        "rounded-2xl " +
-        "border border-white/10 " +
-        "bg-black/10 overflow-hidden";
-
-
-      card.dataset.search =
-        [
-          filename,
-          title,
-          keywords
-        ]
-          .join(" ")
-          .toLowerCase();
-
-
-      /* ===============================================
-         HEADER
-      ================================================ */
-
-      const header =
-        document.createElement(
-          "div"
-        );
-
-
-      header.className =
-        "flex items-center " +
-        "justify-between gap-3 " +
-        "px-4 py-3 " +
-        "border-b border-white/10";
-
-
-      const left =
-        document.createElement(
-          "div"
-        );
-
-
-      left.className =
-        "flex items-center " +
-        "gap-2 min-w-0";
-
-
-      const icon =
-        document.createElement(
-          "div"
-        );
-
-
-      icon.className =
-        "w-8 h-8 shrink-0 " +
-        "rounded-xl " +
-        "bg-indigo-500/10 " +
-        "border border-indigo-400/15 " +
-        "flex items-center justify-center";
-
-
-      icon.innerHTML =
-        `
-        <svg
-          class="w-4 h-4 text-indigo-300"
-          fill="none"
-          stroke="currentColor"
-          viewBox="0 0 24 24"
-        >
-
-          <rect
-            x="4"
-            y="4"
-            width="16"
-            height="16"
-            rx="2"
-            stroke-width="1.7"
-          />
-
-          <circle
-            cx="9"
-            cy="9"
-            r="1"
-            stroke-width="1.5"
-          />
-
-          <path
-            stroke-width="1.7"
-            stroke-linecap="round"
-            d="M20 15l-4.5-4.5L8 18"
-          />
-
-        </svg>
-        `;
-
-
-      const filenameElement =
-        document.createElement(
-          "div"
-        );
-
-
-      filenameElement.className =
-        "text-xs font-medium " +
-        "text-slate-300 truncate";
-
-
-      filenameElement.textContent =
-        filename;
-
-
-      left.appendChild(
-        icon
-      );
-
-
-      left.appendChild(
-        filenameElement
-      );
-
-
-      /* ===============================================
-         COPY ALL
-      ================================================ */
-
-      const copyAll =
-        document.createElement(
-          "button"
-        );
-
-
-      copyAll.type =
-        "button";
-
-
-      copyAll.className =
-        "shrink-0 px-2.5 py-1.5 " +
-        "rounded-lg text-[10px] " +
-        "font-semibold text-slate-400 " +
-        "bg-white/[.03] " +
-        "border border-white/10 " +
-        "hover:bg-white/[.06] " +
-        "transition";
-
-
-      copyAll.textContent =
-        "Copy All";
-
-
-      copyAll.onclick =
-        () => {
-
-          copyText(
-            `Title: ${title}\n\nKeywords: ${keywords}`,
-            copyAll,
-            "Copy All"
-          );
-
-        };
-
-
-      header.appendChild(
-        left
-      );
-
-
-      header.appendChild(
-        copyAll
-      );
-
-
-      /* ===============================================
-         BODY
-      ================================================ */
-
-      const body =
-        document.createElement(
-          "div"
-        );
-
-
-      body.className =
-        "p-4";
-
-
-      /* TITLE */
-
-      const titleRow =
-        document.createElement(
-          "div"
-        );
-
-
-      titleRow.className =
-        "flex items-start gap-3";
-
-
-      const titleBox =
-        document.createElement(
-          "div"
-        );
-
-
-      titleBox.className =
-        "min-w-0 flex-1";
-
-
-      const titleLabel =
-        document.createElement(
-          "p"
-        );
-
-
-      titleLabel.className =
-        "text-[10px] uppercase " +
-        "tracking-[.16em] " +
-        "font-bold " +
-        "text-indigo-300 mb-1.5";
-
-
-      titleLabel.textContent =
-        "Title";
-
-
-      const titleElement =
-        document.createElement(
-          "h3"
-        );
-
-
-      titleElement.className =
-        "text-sm sm:text-base " +
-        "font-semibold " +
-        "leading-6 " +
-        "text-slate-100";
-
-
-      titleElement.textContent =
-        title;
-
-
-      titleBox.appendChild(
-        titleLabel
-      );
-
-
-      titleBox.appendChild(
-        titleElement
-      );
-
-
-      const copyTitle =
-        document.createElement(
-          "button"
-        );
-
-
-      copyTitle.type =
-        "button";
-
-
-      copyTitle.className =
-        "shrink-0 " +
-        "px-3 py-1.5 " +
-        "rounded-lg " +
-        "text-[10px] " +
-        "font-semibold " +
-        "text-indigo-300 " +
-        "bg-indigo-500/10 " +
-        "border border-indigo-400/15 " +
-        "hover:bg-indigo-500/20 " +
-        "transition";
-
-
-      copyTitle.textContent =
-        "Copy Title";
-
-
-      copyTitle.onclick =
-        () => {
-
-          copyText(
-            title,
-            copyTitle,
-            "Copy Title"
-          );
-
-        };
-
-
-      titleRow.appendChild(
-        titleBox
-      );
-
-
-      titleRow.appendChild(
-        copyTitle
-      );
-
-
-      /* KEYWORDS */
-
-      const keywordHeader =
-        document.createElement(
-          "div"
-        );
-
-
-      keywordHeader.className =
-        "flex items-center " +
-        "justify-between gap-3 " +
-        "mt-6 mb-2";
-
-
-      const keywordLabel =
-        document.createElement(
-          "p"
-        );
-
-
-      keywordLabel.className =
-        "text-[10px] uppercase " +
-        "tracking-[.16em] " +
-        "font-bold text-fuchsia-300";
-
-
-      keywordLabel.textContent =
-        "Keywords";
-
-
-      const copyKeywords =
-        document.createElement(
-          "button"
-        );
-
-
-      copyKeywords.type =
-        "button";
-
-
-      copyKeywords.className =
-        "px-3 py-1.5 " +
-        "rounded-lg " +
-        "text-[10px] " +
-        "font-semibold " +
-        "text-fuchsia-300 " +
-        "bg-fuchsia-500/10 " +
-        "border border-fuchsia-400/15 " +
-        "hover:bg-fuchsia-500/20 " +
-        "transition";
-
-
-      copyKeywords.textContent =
-        "Copy Keywords";
-
-
-      copyKeywords.onclick =
-        () => {
-
-          copyText(
-            keywords,
-            copyKeywords,
-            "Copy Keywords"
-          );
-
-        };
-
-
-      keywordHeader.appendChild(
-        keywordLabel
-      );
-
-
-      keywordHeader.appendChild(
-        copyKeywords
-      );
-
-
-      const keywordWrap =
-        document.createElement(
-          "div"
-        );
-
-
-      keywordWrap.className =
-        "flex flex-wrap gap-1.5";
-
-
-      const keywordArray =
-        String(
-          keywords
-        )
-          .split(",")
-          .map(
-            keyword =>
-              keyword.trim()
-          )
-          .filter(Boolean);
-
-
-      keywordArray.forEach(
-        keyword => {
-
-          const pill =
-            document.createElement(
-              "button"
-            );
-
-
-          pill.type =
-            "button";
-
-
-          pill.className =
-            "px-2.5 py-1 " +
-            "rounded-lg " +
-            "bg-white/[.035] " +
-            "border border-white/10 " +
-            "text-[11px] " +
-            "text-slate-400 " +
-            "hover:text-slate-200 " +
-            "hover:bg-white/[.07] " +
-            "transition";
-
-
-          pill.textContent =
-            keyword;
-
-
-          pill.title =
-            "Copy keyword";
-
-
-          pill.onclick =
-            () => {
-
-              copyText(
-                keyword,
-                pill,
-                keyword
-              );
-
-            };
-
-
-          keywordWrap.appendChild(
-            pill
-          );
-
-        }
-      );
-
-
-      body.appendChild(
-        titleRow
-      );
-
-
-      body.appendChild(
-        keywordHeader
-      );
-
-
-      body.appendChild(
-        keywordWrap
-      );
-
-
-      card.appendChild(
-        header
-      );
-
-
-      card.appendChild(
-        body
-      );
-
-
-      $("resultsList")
-        .appendChild(
-          card
-        );
-
-
-      removeEmptyState();
-
-      updateResultBadge();
-
+      description,
+      keywordArray,
+      keywords: keywordArray.join(', '),
+      transparency: info.hasTransparency ? `Transparent pixels detected (${info.transparencyPercent}% sampled)` : 'No transparent pixels detected',
+      hasTransparency: info.hasTransparency,
+      modelUsed: parsed.modelUsed || 'Gemini cached result'
+    };
+  }
+
+  async function getOrGenerate(file, settings, titleLength, keywordCount) {
+    const image = await prepareImage(file);
+    const hash = await sha256File(file);
+    const cacheSeed = JSON.stringify({
+      v: CONFIG.cacheVersion,
+      hash,
+      models: CONFIG.geminiModels,
+      targetTerms: settings.targetTerms,
+      excluded: settings.excluded,
+      ignoreEmbedded: settings.ignoreEmbedded,
+      strict: settings.strict,
+      transparentTitleStyle: true
+    });
+    const cacheKey = await sha256String(cacheSeed);
+    const cached = await cacheGet(cacheKey);
+    if (cached && cached.title && Array.isArray(cached.keywords)) {
+      state.cacheHits++;
+      updateStats();
+      return normalizeMaster(cached, settings, titleLength, keywordCount, image.info);
     }
+    const prompt = makePrompt(image, { ...settings, titleLength });
+    const response = await apiRequest(image, prompt);
+    const parsed = parseModelJSON(response.text);
+    const master = {
+      title: parsed.title,
+      description: parsed.description || '',
+      keywords: Array.isArray(parsed.keywords) ? parsed.keywords : [],
+      modelUsed: response.model
+    };
+    await cacheSet(cacheKey, master);
+    return normalizeMaster(master, settings, titleLength, keywordCount, image.info);
+  }
 
+  async function sha256String(value) {
+    try {
+      const bytes = new TextEncoder().encode(value);
+      const digest = await crypto.subtle.digest('SHA-256', bytes);
+      return [...new Uint8Array(digest)].map(b => b.toString(16).padStart(2, '0')).join('');
+    } catch { return value; }
+  }
 
-    /* =====================================================
-       ERROR CARD
-    ===================================================== */
+  function setProgress(current, total, label) {
+    const pct = total ? Math.round(current / total * 100) : 0;
+    $('progressBox').classList.remove('hidden');
+    $('progressText').textContent = label;
+    $('progressPercent').textContent = `${pct}%`;
+    $('progressFill').style.width = `${pct}%`;
+  }
 
-    function appendErrorCard(
-      filename,
-      message
-    ) {
+  function fileId(file) {
+    return `${file.name}|${file.size}|${file.lastModified}|${file.type}`;
+  }
 
-      const card =
-        document.createElement(
-          "article"
-        );
+  function hasSuccessfulResult(id) {
+    return state.results.some(record => record.fileId === id);
+  }
 
-
-      card.className =
-        "fade-up rounded-2xl " +
-        "border border-rose-400/15 " +
-        "bg-rose-500/[.04] " +
-        "overflow-hidden";
-
-
-      const body =
-        document.createElement(
-          "div"
-        );
-
-
-      body.className =
-        "p-4";
-
-
-      body.innerHTML =
-        `
-        <div class="flex items-start gap-3">
-
-          <div
-            class="
-              w-8 h-8 shrink-0
-              rounded-xl
-              bg-rose-500/10
-              border border-rose-400/15
-              flex items-center justify-center
-            "
-          >
-            <svg
-              class="w-4 h-4 text-rose-300"
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
-            >
-              <path
-                stroke-width="1.7"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                d="M12 8v4m0 4h.01M5.8 20h12.4a2 2 0 001.7-3L13.7 4a2 2 0 00-3.4 0L4.1 17a2 2 0 001.7 3z"
-              />
-            </svg>
-          </div>
-
-          <div class="min-w-0">
-
-            <p
-              class="
-                text-xs
-                font-semibold
-                text-slate-300
-              "
-            >
-              ${escapeHtml(filename)}
-            </p>
-
-            <p
-              class="
-                text-xs
-                text-rose-300/80
-                mt-1
-                leading-5
-              "
-            >
-              ${escapeHtml(message)}
-            </p>
-
-          </div>
-
-        </div>
-        `;
-
-
-      card.appendChild(
-        body
-      );
-
-
-      $("resultsList")
-        .appendChild(
-          card
-        );
-
-
-      removeEmptyState();
-
+  function removeFileCards(id) {
+    for (const card of $('resultsList').querySelectorAll('[data-file-id]')) {
+      if (card.dataset.fileId === id) card.remove();
     }
-
-
-    /* =====================================================
-       ESCAPE HTML
-    ===================================================== */
-
-    function escapeHtml(
-      value
-    ) {
-
-      return String(
-        value ?? ""
-      )
-        .replace(
-          /&/g,
-          "&amp;"
-        )
-        .replace(
-          /</g,
-          "&lt;"
-        )
-        .replace(
-          />/g,
-          "&gt;"
-        )
-        .replace(
-          /"/g,
-          "&quot;"
-        )
-        .replace(
-          /'/g,
-          "&#039;"
-        );
-
-    }
-
-
-    /* =====================================================
-       EMPTY STATE
-    ===================================================== */
-
-    function removeEmptyState() {
-
-      const empty =
-        $("emptyState");
-
-
-      if (empty) {
-
-        empty.remove();
-
-      }
-
-    }
-
-
-    /* =====================================================
-       SEARCH
-    ===================================================== */
-
-    function filterResults() {
-
-      const query =
-        $("searchInput")
-          .value
-          .toLowerCase()
-          .trim();
-
-
-      document
-        .querySelectorAll(
-          ".result-card"
-        )
-        .forEach(
-          card => {
-
-            card.style.display =
-              !query ||
-              card.dataset.search
-                .includes(query)
-                ? ""
-                : "none";
-
-          }
-        );
-
-    }
-
-
-    /* =====================================================
-       RESULT BADGE
-    ===================================================== */
-
-    function updateResultBadge() {
-
-      $("resultBadge")
-        .textContent =
-        `${results.length} ${
-          results.length === 1
-            ? "result"
-            : "results"
-        }`;
-
-    }
-
-
-    /* =====================================================
-       STATS
-    ===================================================== */
-
-    function updateStats() {
-
-      $("statProcessed")
-        .textContent =
-        results.length;
-
-
-      const keywordCount =
-        results.reduce(
-          (total, item) => {
-
-            return (
-              total +
-              String(
-                item.keywords || ""
-              )
-                .split(",")
-                .map(
-                  keyword =>
-                    keyword.trim()
-                )
-                .filter(Boolean)
-                .length
-            );
-
-          },
-          0
-        );
-
-
-      $("statKeywords")
-        .textContent =
-        keywordCount;
-
-
-      updateResultBadge();
-
-
-      $("exportBtn")
-        .disabled =
-        results.length === 0;
-
-    }
-
-
-    /* =====================================================
-       CSV ESCAPE
-    ===================================================== */
-
-    function csvEscape(
-      value
-    ) {
-
-      const stringValue =
-        String(
-          value ?? ""
-        );
-
-
-      return (
-        '"' +
-        stringValue.replace(
-          /"/g,
-          '""'
-        ) +
-        '"'
-      );
-
-    }
-
-
-    /* =====================================================
-       CSV EXPORT
-    ===================================================== */
-
-    function downloadBatchCSV() {
-
-      if (!results.length) {
-
-        toast(
-          "There are no generated results to export.",
-          false
-        );
-
-        return;
-
-      }
-
-
-      const BOM =
-        "\uFEFF";
-
-
-      const header =
-        [
-          "Filename",
-          "Title",
-          "Keywords"
-        ]
-          .map(
-            csvEscape
-          )
-          .join(",");
-
-
-      const rows =
-        results.map(
-          item => {
-
-            return [
-              item.filename || "",
-              item.title || "",
-              item.keywords || ""
-            ]
-              .map(
-                csvEscape
-              )
-              .join(",");
-
-          }
-        );
-
-
-      const csv =
-        BOM +
-        header +
-        "\r\n" +
-        rows.join(
-          "\r\n"
-        );
-
-
-      const blob =
-        new Blob(
-          [
-            csv
-          ],
-          {
-            type:
-              "text/csv;charset=utf-8;"
-          }
-        );
-
-
-      const url =
-        URL.createObjectURL(
-          blob
-        );
-
-
-      const link =
-        document.createElement(
-          "a"
-        );
-
-
-      const date =
-        new Date()
-          .toISOString()
-          .slice(
-            0,
-            10
-          );
-
-
-      link.href =
-        url;
-
-
-      link.download =
-        `stock_metadata_${date}.csv`;
-
-
-      link.style.display =
-        "none";
-
-
-      document.body.appendChild(
-        link
-      );
-
-
-      link.click();
-
-
-      setTimeout(
-        () => {
-
-          link.remove();
-
-          URL.revokeObjectURL(
-            url
-          );
-
-        },
-        150
-      );
-
-
-      toast(
-        `CSV exported successfully — ${results.length} ${
-          results.length === 1
-            ? "row"
-            : "rows"
-        }.`
-      );
-
-    }
-
-
-    /* =====================================================
-       RESET
-    ===================================================== */
-
-    function clearAll() {
-
-      if (processing) {
-
-        toast(
-          "Please wait until processing finishes.",
-          false
-        );
-
-        return;
-
-      }
-
-
-      results.length =
-        0;
-
-
-      $("searchInput")
-        .value =
-        "";
-
-
-      $("imageInput")
-        .value =
-        "";
-
-
-      $("previewList")
-        .innerHTML =
-        "";
-
-
-      $("imageCountBadge")
-        .textContent =
-        "0 selected";
-
-
-      $("statImages")
-        .textContent =
-        "0";
-
-
-      $("statProcessed")
-        .textContent =
-        "0";
-
-
-      $("statKeywords")
-        .textContent =
-        "0";
-
-
-      $("resultBadge")
-        .textContent =
-        "0 results";
-
-
-      $("resultsList")
-        .innerHTML =
-        "";
-
-
-      $("exportBtn")
-        .disabled =
-        true;
-
-
-      setStatus(
-        "Ready",
-        false
-      );
-
-
-      createEmptyState();
-
-    }
-
-
-    /* =====================================================
-       EMPTY STATE BUILDER
-    ===================================================== */
-
-    function createEmptyState() {
-
-      const empty =
-        document.createElement(
-          "div"
-        );
-
-
-      empty.id =
-        "emptyState";
-
-
-      empty.className =
-        "min-h-[520px] " +
-        "flex items-center " +
-        "justify-center";
-
-
-      empty.innerHTML =
-        `
-        <div
-          class="
-            text-center
-            max-w-sm
-          "
-        >
-
-          <div
-            class="
-              w-16 h-16
-              rounded-3xl
-              bg-white/[.03]
-              border border-white/10
-              mx-auto
-              flex items-center
-              justify-center
-              mb-5
-            "
-          >
-
-            <svg
-              class="w-7 h-7 text-slate-600"
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
-            >
-
-              <rect
-                x="4"
-                y="4"
-                width="16"
-                height="16"
-                rx="2"
-                stroke-width="1.6"
-              />
-
-              <path
-                d="M8 15l2.4-2.6a1 1 0 011.5 0l1.6 1.7 1.6-1.8a1 1 0 011.5 0L19 15"
-                stroke-width="1.6"
-              />
-
-              <circle
-                cx="9"
-                cy="9"
-                r="1.2"
-                stroke-width="1.5"
-              />
-
-            </svg>
-
-          </div>
-
-
-          <h3
-            class="
-              font-semibold
-              text-slate-300
-            "
-          >
-            No metadata yet
-          </h3>
-
-
-          <p
-            class="
-              text-sm
-              text-slate-600
-              leading-6
-              mt-2
-            "
-          >
-            Upload your images, choose your title and
-            keyword settings, then generate your first batch.
-          </p>
-
-        </div>
-        `;
-
-
-      $("resultsList")
-        .appendChild(
-          empty
-        );
-
-    }
-
-
-    /* =====================================================
-       KEYBOARD SHORTCUT
-    ===================================================== */
-
-    document.addEventListener(
-      "keydown",
-      event => {
-
-        /*
-          Ctrl/Cmd + Enter
-          runs generation.
-        */
-
-        if (
-          (event.ctrlKey ||
-            event.metaKey) &&
-          event.key === "Enter"
-        ) {
-
-          event.preventDefault();
-
-          generateBatch();
-
-        }
-
-      }
-    );
-
-
-    /* =====================================================
-       INIT
-    ===================================================== */
-
-    selectProvider(
-      "gemini"
-    );
-
+  }
+
+  function setBusy(value) {
+    state.busy = value;
+    $('generateBtn').disabled = value;
+    $('resetBtn').disabled = value;
+    $('clearCacheBtn').disabled = value;
+    $('imageInput').disabled = value;
+    $('dropZone').style.pointerEvents = value ? 'none' : '';
+    $('retryFailedBtn').disabled = value || state.failures.size === 0;
+    for (let slot = 1; slot <= 3; slot++) $(`apiKey${slot}`).disabled = value;
+    $('generateBtn').innerHTML = value ? '<span class="spinner"></span><span>Processing images…</span>' : '<span>✦</span><span>Generate / Continue</span>';
     updateStats();
+  }
 
-  </script>
+  async function runFiles(filesToRun, actionLabel = 'Processing') {
+    if (state.busy) return;
+    const files = filesToRun.filter(file => !hasSuccessfulResult(fileId(file)));
+    if (!files.length) return toast('There are no pending files to process.', false);
+    if (!readApiKeyPool().length) { toast('Add at least one Gemini API key before generating metadata.', false); $('apiKey1').focus(); return; }
 
+    setBusy(true);
+    if ($('emptyState')) $('emptyState').remove();
+    $('progressFill').style.width = '0%';
+    setStatus('Processing', true);
+    const settings = getPromptSettings();
+    const titleLength = Number($('titleSlider').value);
+    const keywordCount = Number($('keywordSlider').value);
+    let successCount = 0;
+    let failureCount = 0;
+
+    try {
+      for (let index = 0; index < files.length; index++) {
+        const file = files[index];
+        const id = fileId(file);
+        removeFileCards(id);
+        state.failures.delete(id);
+        setProgress(index, files.length, `${actionLabel}: ${file.name}`);
+        try {
+          const metadata = await getOrGenerate(file, settings, titleLength, keywordCount);
+          const record = { fileId: id, filename: file.name, ...metadata };
+          const existingIndex = state.results.findIndex(item => item.fileId === id);
+          if (existingIndex >= 0) state.results[existingIndex] = record;
+          else state.results.push(record);
+          appendResultCard(record);
+          successCount++;
+        } catch (error) {
+          failureCount++;
+          const message = error?.message || 'Generation failed.';
+          console.error(`Metadata failed for ${file.name}:`, error);
+          state.failures.set(id, { file, message });
+          appendErrorCard(file, message);
+        }
+        setProgress(index + 1, files.length, `${index + 1} of ${files.length} files checked`);
+        updateStats();
+      }
+      $('progressPercent').textContent = '100%';
+      $('progressFill').style.width = '100%';
+      if (failureCount) toast(`${successCount} completed · ${failureCount} failed. Retry only the failed files.`, false);
+      else if (successCount) toast(`${actionLabel} complete · ${successCount} file(s) successfully processed.`);
+      else toast('No new files needed processing.');
+      setStatus(failureCount ? 'Completed with errors' : 'Ready', false);
+    } catch (error) {
+      console.error(error);
+      setStatus('Error', false);
+      toast(error.message || 'Generation failed.', false);
+    } finally {
+      setBusy(false);
+      updateStats();
+      renderKeyStatuses();
+    }
+  }
+
+  async function generateBatch() {
+    const pending = state.files.filter(file => {
+      const id = fileId(file);
+      return !hasSuccessfulResult(id) && !state.failures.has(id);
+    });
+    if (!state.files.length) return toast('Upload at least one PNG, JPG or WEBP image first.', false);
+    if (!pending.length) {
+      if (state.failures.size) return toast('Some files failed. Use Retry failed to reprocess only those files.', false);
+      return toast('All selected images already have successful metadata. Add new files or reset to start again.');
+    }
+    return runFiles(pending, 'Processing');
+  }
+
+  function clearShortBusyCooldownsForManualRetry() {
+    const now = Date.now();
+    for (const health of state.keyHealth.values()) {
+      for (const [model, until] of Object.entries(health.cooldowns)) {
+        const remaining = until - now;
+        // Let an explicit user retry re-check transient 5xx / timeout routes,
+        // but preserve longer 429 quota cooldowns to avoid hammering the quota.
+        if (remaining > 0 && remaining <= CONFIG.busyCooldownMs + 5000) delete health.cooldowns[model];
+      }
+      if (!health.invalid) health.status = health.value ? 'Ready' : 'Not added';
+    }
+    renderKeyStatuses();
+  }
+
+  async function retryOne(file) {
+    if (!file || state.busy) return;
+    clearShortBusyCooldownsForManualRetry();
+    return runFiles([file], 'Retrying');
+  }
+
+  async function retryFailed() {
+    if (state.busy) return;
+    const failed = [...state.failures.values()].map(item => item.file);
+    if (!failed.length) return toast('There are no failed files to retry.');
+    clearShortBusyCooldownsForManualRetry();
+    return runFiles(failed, 'Retrying failed');
+  }
+
+  function makeField(label, value, actionLabel, action) {
+    const wrap = document.createElement('div');
+    const head = document.createElement('div');
+    head.className = 'flex items-center justify-between gap-2 mb-2';
+    const labelEl = document.createElement('p');
+    labelEl.className = 'text-[10px] uppercase tracking-[.15em] font-bold text-indigo-200';
+    labelEl.textContent = label;
+    const button = document.createElement('button');
+    button.className = 'btn btn-quiet px-2.5 py-1 text-[10px]';
+    button.type = 'button';
+    button.textContent = actionLabel;
+    button.addEventListener('click', action);
+    head.append(labelEl, button);
+    const text = document.createElement(label === 'Title' ? 'h3' : 'p');
+    text.className = label === 'Title' ? 'text-sm sm:text-base font-semibold leading-6 text-slate-100 break-words' : 'text-xs leading-6 text-slate-300 break-words';
+    text.textContent = value || '—';
+    wrap.append(head, text);
+    return wrap;
+  }
+
+  function appendResultCard(record) {
+    const card = document.createElement('article');
+    card.className = 'result-card fade';
+    card.dataset.fileId = record.fileId || '';
+    card.dataset.search = [record.filename, record.title, record.description, record.keywords].join(' ').toLowerCase();
+
+    const header = document.createElement('div');
+    header.className = 'px-4 py-3 border-b border-white/10 flex items-center justify-between gap-3';
+    const file = document.createElement('p');
+    file.className = 'text-xs text-slate-300 font-semibold truncate';
+    file.textContent = record.filename;
+    const status = document.createElement('span');
+    status.className = record.hasTransparency ? 'tag tag-good shrink-0' : 'tag shrink-0';
+    status.textContent = record.hasTransparency ? 'Transparent PNG asset' : 'Image analyzed';
+    const copyAll = document.createElement('button');
+    copyAll.className = 'btn btn-quiet shrink-0 py-1.5';
+    copyAll.textContent = 'Copy all';
+    copyAll.addEventListener('click', () => copyText(`Title: ${record.title}\n\nDescription: ${record.description}\n\nKeywords: ${record.keywords}`, copyAll, 'Copy all'));
+    const modelTag = document.createElement('span');
+    modelTag.className = 'tag shrink-0 hidden sm:inline-flex';
+    modelTag.textContent = record.modelUsed ? record.modelUsed.replace('gemini-', '') : 'Gemini cache';
+    header.append(file, status, modelTag, copyAll);
+
+    const body = document.createElement('div');
+    body.className = 'p-4';
+    body.append(makeField('Title', record.title, 'Copy title', btn => {}));
+    const titleField = body.lastElementChild;
+    titleField.querySelector('button').addEventListener('click', () => copyText(record.title, titleField.querySelector('button'), 'Copy title'));
+    const titleLength = document.createElement('p');
+    titleLength.className = 'text-[10px] text-slate-600 mt-1';
+    titleLength.textContent = `${record.title.length} characters`;
+    titleField.append(titleLength);
+
+    const descriptionWrap = document.createElement('div');
+    descriptionWrap.className = 'mt-5';
+    descriptionWrap.append(makeField('Description', record.description, 'Copy description', () => {}));
+    descriptionWrap.querySelector('button').addEventListener('click', () => copyText(record.description, descriptionWrap.querySelector('button'), 'Copy description'));
+    body.append(descriptionWrap);
+
+    const keywordHead = document.createElement('div');
+    keywordHead.className = 'flex items-center justify-between gap-3 mt-5 mb-2';
+    const keywordLabel = document.createElement('p');
+    keywordLabel.className = 'text-[10px] uppercase tracking-[.15em] font-bold text-cyan-200';
+    keywordLabel.textContent = `Keywords · ${record.keywordArray.length}`;
+    const copyKeywords = document.createElement('button');
+    copyKeywords.className = 'btn btn-quiet py-1.5';
+    copyKeywords.textContent = 'Copy keywords';
+    copyKeywords.addEventListener('click', () => copyText(record.keywords, copyKeywords, 'Copy keywords'));
+    keywordHead.append(keywordLabel, copyKeywords);
+    const chips = document.createElement('div');
+    chips.className = 'flex flex-wrap gap-1.5';
+    for (const word of record.keywordArray) {
+      const chip = document.createElement('button');
+      chip.type = 'button';
+      chip.className = 'keyword-chip';
+      chip.textContent = word;
+      chip.title = 'Click to copy this keyword';
+      chip.addEventListener('click', () => copyText(word, chip, word));
+      chips.append(chip);
+    }
+    const note = document.createElement('p');
+    note.className = 'text-[10px] text-slate-600 mt-4';
+    note.textContent = record.transparency;
+    body.append(keywordHead, chips, note);
+    card.append(header, body);
+    $('resultsList').append(card);
+    filterResults();
+  }
+
+  function appendErrorCard(file, message) {
+    const id = fileId(file);
+    const card = document.createElement('article');
+    card.className = 'result-card p-4 border-rose-400/20 fade';
+    card.dataset.fileId = id;
+    const top = document.createElement('div');
+    top.className = 'flex flex-wrap items-center justify-between gap-3';
+    const title = document.createElement('p');
+    title.className = 'text-xs font-semibold text-rose-200';
+    title.textContent = `Failed: ${file.name}`;
+    const retry = document.createElement('button');
+    retry.type = 'button';
+    retry.className = 'btn btn-quiet text-amber-200';
+    retry.textContent = '↻ Retry this file';
+    retry.addEventListener('click', () => retryOne(file));
+    top.append(title, retry);
+    const text = document.createElement('p');
+    text.className = 'text-xs text-slate-400 mt-2 leading-5';
+    text.textContent = message;
+    const hint = document.createElement('p');
+    hint.className = 'text-[10px] text-slate-600 mt-2';
+    hint.textContent = 'Successful files are preserved. Retrying this item will not regenerate the other images.';
+    card.append(top, text, hint);
+    $('resultsList').append(card);
+    filterResults();
+  }
+
+  async function copyText(text, button, original) {
+    if (!text) return toast('Nothing to copy.', false);
+    try {
+      if (navigator.clipboard && window.isSecureContext) await navigator.clipboard.writeText(text);
+      else {
+        const area = document.createElement('textarea');
+        area.value = text;
+        area.style.position = 'fixed';
+        area.style.opacity = '0';
+        document.body.append(area);
+        area.select();
+        const ok = document.execCommand('copy');
+        area.remove();
+        if (!ok) throw new Error('Copy unavailable');
+      }
+      const previous = original || button.textContent;
+      button.textContent = 'Copied';
+      setTimeout(() => { if (button.isConnected) button.textContent = previous; }, 1100);
+    } catch { toast('Clipboard access failed. Copy the text manually.', false); }
+  }
+
+  function filterResults() {
+    const query = $('searchInput').value.trim().toLowerCase();
+    for (const card of $('resultsList').querySelectorAll('.result-card')) card.classList.toggle('hidden', !!query && !(card.dataset.search || card.textContent.toLowerCase()).includes(query));
+  }
+
+  function exportCSV() {
+    if (!state.results.length) return toast('No successful results to export.', false);
+    const headers = ['Filename', 'Title', 'Description', 'Keywords', 'Transparency'];
+    const quote = value => `"${String(value ?? '').replace(/"/g, '""')}"`;
+    const rows = state.results.map(r => [r.filename, r.title, r.description, r.keywords, r.transparency].map(quote).join(','));
+    const csv = '\uFEFF' + headers.map(quote).join(',') + '\r\n' + rows.join('\r\n');
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `infofix_seo_metadata_${new Date().toISOString().slice(0, 10)}.csv`;
+    document.body.append(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 500);
+    toast(`Exported ${state.results.length} metadata row(s).`);
+  }
+
+  function formatBytes(bytes) {
+    if (bytes < 1024) return `${bytes} B`;
+    if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+    return `${(bytes / 1024 / 1024).toFixed(1)} MB`;
+  }
+
+  async function renderPreviews() {
+    const container = $('previewList');
+    container.innerHTML = '';
+    $('fileCount').textContent = `${state.files.length} selected`;
+    $('statImages').textContent = state.files.length;
+    if (!state.files.length) return;
+
+    state.files.forEach((file, index) => {
+      const row = document.createElement('div');
+      row.className = 'flex items-center gap-3 p-2 rounded-xl soft';
+      const preview = document.createElement('div');
+      preview.className = 'checker w-12 h-12 shrink-0 rounded-lg overflow-hidden flex items-center justify-center';
+      const img = document.createElement('img');
+      img.className = 'w-full h-full object-contain';
+      const objectUrl = URL.createObjectURL(file);
+      img.src = objectUrl;
+      img.alt = '';
+      img.onload = () => URL.revokeObjectURL(objectUrl);
+      img.onerror = () => URL.revokeObjectURL(objectUrl);
+      preview.append(img);
+      const info = document.createElement('div');
+      info.className = 'min-w-0 flex-1';
+      const name = document.createElement('p');
+      name.className = 'text-[11px] text-slate-300 font-semibold truncate';
+      name.textContent = file.name;
+      const detail = document.createElement('p');
+      detail.className = 'text-[10px] text-slate-500 mt-1';
+      detail.textContent = `${formatBytes(file.size)} · ${file.type || 'image'}`;
+      const alpha = document.createElement('p');
+      alpha.className = 'text-[10px] text-slate-500 mt-0.5';
+      alpha.textContent = 'Checking transparency…';
+      info.append(name, detail, alpha);
+      const remove = document.createElement('button');
+      remove.type = 'button';
+      remove.className = 'btn btn-quiet px-2 py-1 text-rose-200';
+      remove.textContent = '×';
+      remove.title = 'Remove image';
+      remove.addEventListener('click', () => {
+        const id = fileId(file);
+        state.files = state.files.filter(item => item !== file);
+        state.failures.delete(id);
+        if (!hasSuccessfulResult(id)) removeFileCards(id);
+        renderPreviews();
+        updateStats();
+      });
+      row.append(preview, info, remove);
+      container.append(row);
+      getImageInfo(file).then(meta => {
+        if (!alpha.isConnected) return;
+        alpha.textContent = meta.hasTransparency ? `✓ Transparent pixels detected · ${meta.transparencyPercent}% sampled` : (meta.alphaCheck === 'unavailable' ? 'Transparency could not be inspected' : 'No transparent pixels detected');
+        alpha.className = `text-[10px] mt-0.5 ${meta.hasTransparency ? 'text-emerald-300' : 'text-slate-500'}`;
+      }).catch(() => { if (alpha.isConnected) alpha.textContent = 'Could not inspect image transparency'; });
+    });
+    updateStats();
+  }
+
+  function addFiles(files) {
+    const valid = [...files].filter(file => {
+      const allowed = ['image/png', 'image/jpeg', 'image/webp'].includes(file.type) || /\.(png|jpe?g|webp)$/i.test(file.name);
+      if (!allowed) toast(`Skipped unsupported file: ${file.name}. Use PNG, JPG or WEBP.`, false);
+      else if (file.size > CONFIG.maxOriginalBytes) toast(`Skipped ${file.name}: original file exceeds 40 MB.`, false);
+      return allowed && file.size <= CONFIG.maxOriginalBytes;
+    });
+    for (const file of valid) {
+      const exists = state.files.some(item => item.name === file.name && item.size === file.size && item.lastModified === file.lastModified);
+      if (!exists) state.files.push(file);
+    }
+    renderPreviews();
+  }
+
+  function resetAll() {
+    if (state.busy) return toast('Wait for the current batch to finish before resetting.', false);
+    state.files = [];
+    state.results = [];
+    state.failures.clear();
+    $('imageInput').value = '';
+    $('previewList').innerHTML = '';
+    $('resultsList').innerHTML = '<div id="emptyState" class="min-h-[560px] flex items-center justify-center"><div class="text-center max-w-sm"><div class="w-16 h-16 rounded-3xl mx-auto mb-5 flex items-center justify-center text-3xl text-slate-500" style="background:rgba(255,255,255,.035);border:1px solid var(--line)">▧</div><h3 class="font-semibold text-slate-300">No metadata yet</h3><p class="text-sm text-slate-500 leading-6 mt-2">Upload PNG, JPG or WEBP assets to begin.</p></div></div>';
+    $('searchInput').value = '';
+    $('progressBox').classList.add('hidden');
+    $('progressFill').style.width = '0%';
+    state.apiCalls = 0;
+    state.cacheHits = 0;
+    setStatus('Ready', false);
+    updateStats();
+  }
+
+  $('imageInput').addEventListener('change', event => {
+    addFiles(event.target.files);
+    event.target.value = '';
+  });
+  $('generateBtn').addEventListener('click', generateBatch);
+  $('retryFailedBtn').addEventListener('click', retryFailed);
+  $('exportBtn').addEventListener('click', exportCSV);
+  $('resetBtn').addEventListener('click', resetAll);
+  $('clearCacheBtn').addEventListener('click', clearCache);
+  $('searchInput').addEventListener('input', filterResults);
+  $('titleSlider').addEventListener('input', () => $('titleValue').textContent = `${$('titleSlider').value} chars`);
+  $('keywordSlider').addEventListener('input', () => $('keywordValue').textContent = `${$('keywordSlider').value} keywords`);
+  document.querySelectorAll('[data-key-toggle]').forEach(button => {
+    button.addEventListener('click', () => {
+      const input = $(button.dataset.keyToggle);
+      input.type = input.type === 'password' ? 'text' : 'password';
+      button.textContent = input.type === 'password' ? 'Show' : 'Hide';
+    });
+  });
+  for (let slot = 1; slot <= 3; slot++) {
+    $(`apiKey${slot}`).addEventListener('input', () => { readApiKeyPool(); });
+  }
+
+  const dropZone = $('dropZone');
+  ['dragenter', 'dragover'].forEach(name => dropZone.addEventListener(name, event => { event.preventDefault(); event.stopPropagation(); dropZone.classList.add('drag'); }));
+  ['dragleave', 'drop'].forEach(name => dropZone.addEventListener(name, event => { event.preventDefault(); event.stopPropagation(); dropZone.classList.remove('drag'); }));
+  dropZone.addEventListener('drop', event => addFiles(event.dataTransfer?.files || []));
+  document.addEventListener('keydown', event => {
+    if ((event.ctrlKey || event.metaKey) && event.key === 'Enter') { event.preventDefault(); generateBatch(); }
+  });
+
+  renderKeyStatuses();
+  updateStats();
+})();
+</script>
 </body>
 </html>
